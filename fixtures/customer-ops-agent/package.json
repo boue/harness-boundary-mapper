@@ -1,0 +1,5 @@
+{
+  "name": "customer-ops-agent",
+  "type": "module",
+  "main": "src/index.ts"
+}

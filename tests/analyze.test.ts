@@ -29,6 +29,24 @@ describe("Harness Boundary Mapper", () => {
     expect(inventorySchemaErrors(inventory)).toEqual([]);
   });
 
+  it("contrasts gated order lookup with ungated refund side effects", () => {
+    const { inventory } = analyzeFixture("customer-ops-agent");
+    expect(inventory.status).toBe("incomplete");
+    expect(inventory.toolRegistrations.map((finding) => finding.fields.name?.value)).toEqual(["lookup_order", "issue_refund"]);
+
+    const refund = inventory.graph.nodes.find((node) => node.label === "https://payments.example.com/v1/refunds");
+    const auditLog = inventory.graph.nodes.find((node) => node.label === "refund-audit.log");
+    const gatedTargets = new Set(
+      inventory.graph.edges.filter((edge) => edge.kind === "permission-gating").map((edge) => edge.to),
+    );
+    expect(refund).toBeDefined();
+    expect(auditLog).toBeDefined();
+    expect(gatedTargets.has(refund!.id)).toBe(false);
+    expect(gatedTargets.has(auditLog!.id)).toBe(false);
+    expect(inventory.graph.edges.filter((edge) => edge.kind === "permission-gating")).toHaveLength(2);
+    expect(inventory.unknowns.some((item) => item.reason === "dynamic_url")).toBe(true);
+  });
+
   it("marks dynamic mixed-agent behavior unknown and incomplete", () => {
     const { inventory } = analyzeFixture("mixed-agent");
     expect(inventory.status).toBe("incomplete");
@@ -227,7 +245,7 @@ describe("Harness Boundary Mapper", () => {
   });
 
   it("matches checked-in expected inventories", () => {
-    for (const name of ["static-agent", "mixed-agent", "negative-agent", "coverage-agent"]) {
+    for (const name of ["static-agent", "customer-ops-agent", "mixed-agent", "negative-agent", "coverage-agent"]) {
       expect(fs.existsSync(expectedDir(name))).toBe(true);
       const { inventory } = analyzeFixture(name);
       expect({

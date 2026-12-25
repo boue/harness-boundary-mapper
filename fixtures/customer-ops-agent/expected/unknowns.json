@@ -1,0 +1,14 @@
+[
+  {
+    "id": "unknown:networkCall:src/handlers.ts:750:dynamic_url:b9f5c4f681de863f",
+    "reason": "dynamic_url",
+    "category": "networkCall",
+    "location": {
+      "path": "src/handlers.ts",
+      "start": 750,
+      "end": 861
+    },
+    "evidence": "fetch(webhookUrl, { method: \"POST\", body: JSON.stringify({ orderId, amount, status: \"refunded\" }), })",
+    "relatedFindingId": "networkCall:src/handlers.ts:750:fetch:df0508704d732119"
+  }
+]

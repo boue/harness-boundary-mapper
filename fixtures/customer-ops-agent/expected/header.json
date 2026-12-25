@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0.0",
+  "status": "incomplete",
+  "repository": {
+    "name": "customer-ops-agent",
+    "path": "."
+  },
+  "coverage": {
+    "roots": [
+      "src/index.ts"
+    ],
+    "analyzed": [
+      "src/auth.ts",
+      "src/handlers.ts",
+      "src/index.ts",
+      "src/tools.ts"
+    ],
+    "excluded": [],
+    "unresolved": []
+  }
+}

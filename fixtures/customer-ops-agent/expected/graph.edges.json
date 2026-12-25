@@ -1,0 +1,129 @@
+[
+  {
+    "id": "edge:call:node:module:src/handlers.ts:src/handlers.ts:node:module:src/auth.ts:src/auth.ts:import",
+    "kind": "call",
+    "from": "node:module:src/handlers.ts:src/handlers.ts",
+    "to": "node:module:src/auth.ts:src/auth.ts",
+    "label": "import"
+  },
+  {
+    "id": "edge:call:node:module:src/index.ts:src/index.ts:node:function:src/index.ts:main:",
+    "kind": "call",
+    "from": "node:module:src/index.ts:src/index.ts",
+    "to": "node:function:src/index.ts:main",
+    "label": "call"
+  },
+  {
+    "id": "edge:call:node:module:src/index.ts:src/index.ts:node:module:src/tools.ts:src/tools.ts:import",
+    "kind": "call",
+    "from": "node:module:src/index.ts:src/index.ts",
+    "to": "node:module:src/tools.ts:src/tools.ts",
+    "label": "import"
+  },
+  {
+    "id": "edge:call:node:module:src/tools.ts:src/tools.ts:node:function:src/tools.ts:registerTool:",
+    "kind": "call",
+    "from": "node:module:src/tools.ts:src/tools.ts",
+    "to": "node:function:src/tools.ts:registerTool",
+    "label": "call"
+  },
+  {
+    "id": "edge:call:node:module:src/tools.ts:src/tools.ts:node:module:src/handlers.ts:src/handlers.ts:import",
+    "kind": "call",
+    "from": "node:module:src/tools.ts:src/tools.ts",
+    "to": "node:module:src/handlers.ts:src/handlers.ts",
+    "label": "import"
+  },
+  {
+    "id": "edge:permission-gating:node:permission:src/handlers.ts:permissionCheck:src/handlers.ts:207:checkPermission:b2e91db47d5a4158:node:network:src/handlers.ts:networkCall:src/handlers.ts:311:fetch:902377556722becd:",
+    "kind": "permission-gating",
+    "from": "node:permission:src/handlers.ts:permissionCheck:src/handlers.ts:207:checkPermission:b2e91db47d5a4158",
+    "to": "node:network:src/handlers.ts:networkCall:src/handlers.ts:311:fetch:902377556722becd",
+    "label": "permission-gating"
+  },
+  {
+    "id": "edge:permission-gating:node:permission:src/handlers.ts:permissionCheck:src/handlers.ts:207:checkPermission:b2e91db47d5a4158:node:state:src/handlers.ts:stateAccess:src/handlers.ts:260:write:0ee8a234b3414169:",
+    "kind": "permission-gating",
+    "from": "node:permission:src/handlers.ts:permissionCheck:src/handlers.ts:207:checkPermission:b2e91db47d5a4158",
+    "to": "node:state:src/handlers.ts:stateAccess:src/handlers.ts:260:write:0ee8a234b3414169",
+    "label": "permission-gating"
+  },
+  {
+    "id": "edge:registers:node:module:src/tools.ts:src/tools.ts:node:tool:src/tools.ts:toolRegistration:src/tools.ts:151:registerTool:2a3ee5bf5381e274:",
+    "kind": "registers",
+    "from": "node:module:src/tools.ts:src/tools.ts",
+    "to": "node:tool:src/tools.ts:toolRegistration:src/tools.ts:151:registerTool:2a3ee5bf5381e274",
+    "label": "registers"
+  },
+  {
+    "id": "edge:registers:node:module:src/tools.ts:src/tools.ts:node:tool:src/tools.ts:toolRegistration:src/tools.ts:213:registerTool:5cd998ed2f2a16c7:",
+    "kind": "registers",
+    "from": "node:module:src/tools.ts:src/tools.ts",
+    "to": "node:tool:src/tools.ts:toolRegistration:src/tools.ts:213:registerTool:5cd998ed2f2a16c7",
+    "label": "registers"
+  },
+  {
+    "id": "edge:resource-access:node:function:src/handlers.ts:issueRefund:node:network:src/handlers.ts:networkCall:src/handlers.ts:618:fetch:84735a99e6a5b7a1:fetch",
+    "kind": "resource-access",
+    "from": "node:function:src/handlers.ts:issueRefund",
+    "to": "node:network:src/handlers.ts:networkCall:src/handlers.ts:618:fetch:84735a99e6a5b7a1",
+    "label": "fetch"
+  },
+  {
+    "id": "edge:resource-access:node:function:src/handlers.ts:issueRefund:node:network:src/handlers.ts:networkCall:src/handlers.ts:750:fetch:df0508704d732119:fetch",
+    "kind": "resource-access",
+    "from": "node:function:src/handlers.ts:issueRefund",
+    "to": "node:network:src/handlers.ts:networkCall:src/handlers.ts:750:fetch:df0508704d732119",
+    "label": "fetch"
+  },
+  {
+    "id": "edge:resource-access:node:function:src/handlers.ts:issueRefund:node:state:src/handlers.ts:stateAccess:src/handlers.ts:537:write:74905a821167ef41:write",
+    "kind": "resource-access",
+    "from": "node:function:src/handlers.ts:issueRefund",
+    "to": "node:state:src/handlers.ts:stateAccess:src/handlers.ts:537:write:74905a821167ef41",
+    "label": "write"
+  },
+  {
+    "id": "edge:resource-access:node:function:src/handlers.ts:lookupOrder:node:network:src/handlers.ts:networkCall:src/handlers.ts:311:fetch:902377556722becd:fetch",
+    "kind": "resource-access",
+    "from": "node:function:src/handlers.ts:lookupOrder",
+    "to": "node:network:src/handlers.ts:networkCall:src/handlers.ts:311:fetch:902377556722becd",
+    "label": "fetch"
+  },
+  {
+    "id": "edge:resource-access:node:function:src/handlers.ts:lookupOrder:node:state:src/handlers.ts:stateAccess:src/handlers.ts:260:write:0ee8a234b3414169:write",
+    "kind": "resource-access",
+    "from": "node:function:src/handlers.ts:lookupOrder",
+    "to": "node:state:src/handlers.ts:stateAccess:src/handlers.ts:260:write:0ee8a234b3414169",
+    "label": "write"
+  },
+  {
+    "id": "edge:start:node:entry:package.json:entryPoint:package.json:0:package_main:3556154fedd4a81a:node:module:src/index.ts:src/index.ts:",
+    "kind": "start",
+    "from": "node:entry:package.json:entryPoint:package.json:0:package_main:3556154fedd4a81a",
+    "to": "node:module:src/index.ts:src/index.ts",
+    "label": "start"
+  },
+  {
+    "id": "edge:start:node:entry:src/index.ts:entryPoint:src/index.ts:0:root_file:e3bfe41167bf4420:node:module:src/index.ts:src/index.ts:",
+    "kind": "start",
+    "from": "node:entry:src/index.ts:entryPoint:src/index.ts:0:root_file:e3bfe41167bf4420",
+    "to": "node:module:src/index.ts:src/index.ts",
+    "label": "start"
+  },
+  {
+    "id": "edge:start:node:entry:src/index.ts:entryPoint:src/index.ts:19:exported_startup:8123f9e73647d901:node:module:src/index.ts:src/index.ts:",
+    "kind": "start",
+    "from": "node:entry:src/index.ts:entryPoint:src/index.ts:19:exported_startup:8123f9e73647d901",
+    "to": "node:module:src/index.ts:src/index.ts",
+    "label": "start"
+  },
+  {
+    "id": "edge:unknown:node:module:src/handlers.ts:src/handlers.ts:node:unknown:src/handlers.ts:unknown:networkCall:src/handlers.ts:750:dynamic_url:b9f5c4f681de863f:dynamic_url",
+    "kind": "unknown",
+    "from": "node:module:src/handlers.ts:src/handlers.ts",
+    "to": "node:unknown:src/handlers.ts:unknown:networkCall:src/handlers.ts:750:dynamic_url:b9f5c4f681de863f",
+    "label": "dynamic_url",
+    "reason": "dynamic_url"
+  }
+]

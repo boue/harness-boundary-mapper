@@ -1,0 +1,64 @@
+[
+  {
+    "id": "stateAccess:src/handlers.ts:260:write:0ee8a234b3414169",
+    "category": "stateAccess",
+    "kind": "write",
+    "status": "known",
+    "location": {
+      "path": "src/handlers.ts",
+      "start": 260,
+      "end": 300
+    },
+    "evidence": "orderCache.set(\"last-order-id\", orderId)",
+    "symbol": "orderCache.set",
+    "fields": {
+      "store": {
+        "status": "known",
+        "value": "orderCache"
+      },
+      "method": {
+        "status": "known",
+        "value": "set"
+      },
+      "access": {
+        "status": "known",
+        "value": "write"
+      },
+      "key": {
+        "status": "known",
+        "value": "last-order-id"
+      }
+    }
+  },
+  {
+    "id": "stateAccess:src/handlers.ts:537:write:74905a821167ef41",
+    "category": "stateAccess",
+    "kind": "write",
+    "status": "known",
+    "location": {
+      "path": "src/handlers.ts",
+      "start": 537,
+      "end": 608
+    },
+    "evidence": "fs.appendFileSync(\"refund-audit.log\", `${orderId}:${amount}\\n`, \"utf8\")",
+    "symbol": "fs.appendFileSync",
+    "fields": {
+      "store": {
+        "status": "known",
+        "value": "fs"
+      },
+      "method": {
+        "status": "known",
+        "value": "appendFileSync"
+      },
+      "access": {
+        "status": "known",
+        "value": "write"
+      },
+      "key": {
+        "status": "known",
+        "value": "refund-audit.log"
+      }
+    }
+  }
+]

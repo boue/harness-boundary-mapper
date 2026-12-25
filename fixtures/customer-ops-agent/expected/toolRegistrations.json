@@ -1,0 +1,56 @@
+[
+  {
+    "id": "toolRegistration:src/tools.ts:151:registerTool:2a3ee5bf5381e274",
+    "category": "toolRegistration",
+    "kind": "registerTool",
+    "status": "known",
+    "location": {
+      "path": "src/tools.ts",
+      "start": 151,
+      "end": 211
+    },
+    "evidence": "registerTool({ name: \"lookup_order\", handler: lookupOrder })",
+    "symbol": "lookup_order",
+    "fields": {
+      "name": {
+        "status": "known",
+        "value": "lookup_order"
+      },
+      "handler": {
+        "status": "known",
+        "value": "lookupOrder"
+      },
+      "site": {
+        "status": "known",
+        "value": "registerTool"
+      }
+    }
+  },
+  {
+    "id": "toolRegistration:src/tools.ts:213:registerTool:5cd998ed2f2a16c7",
+    "category": "toolRegistration",
+    "kind": "registerTool",
+    "status": "known",
+    "location": {
+      "path": "src/tools.ts",
+      "start": 213,
+      "end": 273
+    },
+    "evidence": "registerTool({ name: \"issue_refund\", handler: issueRefund })",
+    "symbol": "issue_refund",
+    "fields": {
+      "name": {
+        "status": "known",
+        "value": "issue_refund"
+      },
+      "handler": {
+        "status": "known",
+        "value": "issueRefund"
+      },
+      "site": {
+        "status": "known",
+        "value": "registerTool"
+      }
+    }
+  }
+]

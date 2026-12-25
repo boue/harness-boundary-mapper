@@ -1,34 +1,20 @@
 # Harness Boundary Mapper
 
+[![ci](https://github.com/boue/harness-boundary-mapper/actions/workflows/ci.yml/badge.svg)](https://github.com/boue/harness-boundary-mapper/actions/workflows/ci.yml)
+
 Copyright (c) 2026 Germain Boue
 
-Harness Boundary Mapper is a read-only static analyzer for one TypeScript agent repository. It inventories entry points, tool registrations, state access, network calls, and permission checks, then writes a JSON inventory and a Graphviz diagram. Unresolved dynamic behavior is recorded as `unknown`. The target agent is never executed.
+**See what an agent can touch before it runs.**
 
-## Why agentic projects use it
+Harness Boundary Mapper is a read-only static analyzer for TypeScript agent repositories. It maps entry points, tool registrations, state access, network calls, and permission checks into a source-linked JSON inventory and a Graphviz diagram.
 
-Agentic projects connect model-driven decisions to tools that can read files, change state, and call external services. A small registration or import change can therefore expand the agent's effective capabilities. Harness Boundary Mapper makes those capabilities visible as source-linked, reviewable artifacts before the agent runs.
+Use it to review an agent's capabilities, audit permission evidence, and give coding agents reliable context about the harness. Dynamic behavior is recorded as `unknown`, and the target agent is never executed.
 
-Use the inventory and graph to:
+## Quick start
 
-- **Onboard and plan changes:** locate entry points, capability-bearing modules, tool registrations, and external effects without manually tracing every import.
-- **Review capability changes:** diff the deterministic JSON or DOT between revisions to spot added tools, new state or network access, and changed relationships.
-- **Audit permission evidence:** find checks that gate later tool, state, or network findings in the same function, and focus review on capabilities whose expected gate is not visible in the graph.
-- **Guide coding and review agents:** provide `inventory.json` as scoped context with stable IDs, source locations, and evidence excerpts, so an agent can inspect the relevant code instead of inferring the harness from file names.
-- **Check analysis coverage in CI:** retain the generated artifacts and use exit code `2` to surface unresolved behavior or incomplete coverage for human review.
+Requires Node.js 20 or newer. Graphviz `dot` on `PATH` is optional for rendering SVG; JSON and DOT are always written.
 
-## Philosophy
-
-- **Map capability boundaries.** The important questions are where execution starts, which tools become available, what state they touch, which services they contact, and what permission evidence surrounds those effects.
-- **Prefer evidence over inference.** Findings come from a closed recognition matrix. Each one points back to source, and graph edges are added only when a documented relationship rule matches.
-- **Treat uncertainty as output.** Dynamic names, URLs, callees, and keys become explicit `unknown` findings. An incomplete map invites targeted review; it does not fill gaps with plausible guesses.
-- **Make inspection safe and repeatable.** Analysis does not execute the target, and identical source produces identical JSON and DOT. Teams can review, diff, and automate the results without granting the target code execution.
-
-## Requirements
-
-- Node.js 20 or newer
-- Graphviz `dot` on `PATH` if you want a rendered SVG. JSON and DOT are always written.
-
-## Install
+### 1. Install
 
 Install a pinned commit while the package is distributed from GitHub:
 
@@ -36,9 +22,7 @@ Install a pinned commit while the package is distributed from GitHub:
 npm install --save-dev github:boue/harness-boundary-mapper#COMMIT_SHA
 ```
 
-For development in this repository, run `npm ci`.
-
-## Run
+### 2. Map an agent repository
 
 ```bash
 npm exec -- harness-boundary-mapper --target /path/to/agent-repo --out /tmp/hbm-out
@@ -46,42 +30,104 @@ npm exec -- harness-boundary-mapper --target /path/to/agent-repo --out /tmp/hbm-
 
 Optional `--root` flags add extra entry files or directories.
 
-Outputs in the designated directory:
+The analyzer writes only to `--out`, which must be outside the target repository. It parses source and project metadata without installing, compiling, or running the target.
 
-- `inventory.json` — schema-validated inventory
+### 3. Inspect the boundaries
+
+- `inventory.json` — schema-validated findings, evidence, coverage, and graph identities
 - `graph.dot` — Graphviz source of truth
 - `graph.svg` — rendered diagram when `dot` is available
 
-## Example Graphviz diagram
+A complete run exits with `0`. An incomplete map exits with `2` so unresolved behavior can be reviewed instead of passing silently. See [Exit codes](#exit-codes).
 
-From this repository, generate the diagram for the included static-agent fixture:
+## Why Harness Boundary Mapper exists
+
+Agentic projects connect model-driven decisions to tools that can read files, change state, and call external services. Those capabilities are often spread across bootstrap code, registrations, handlers, and middleware, making the agent's effective boundary difficult to review.
+
+### #1: The harness is hard to see
+
+**The problem.** Understanding an agent means tracing entry points, imports, tool registrations, and external effects across the repository.
+
+**The map.** The inventory and graph put those boundaries in one place, with source locations and evidence excerpts. Use them to onboard, plan changes, and locate capability-bearing code without manually tracing every import.
+
+### #2: A small change can expand the agent's reach
+
+**The problem.** Adding a registration or import can expose a new tool, state store, or external service as part of an otherwise ordinary pull request.
+
+**The review.** Identical source produces identical JSON and DOT. Diff the artifacts between revisions to spot new capabilities and changed relationships, and retain them in CI for review.
+
+### #3: Permission evidence is scattered
+
+**The problem.** A tool's registration, implementation, side effects, and authorization checks can live in different functions or layers.
+
+**The audit.** `permission-gating` edges show checks that precede later tool, state, or network findings in the same function. Capabilities without a visible gate become focused review leads; authorization could still exist in middleware or another layer.
+
+### #4: Coding agents need boundary context
+
+**The problem.** A coding or review agent can infer the wrong harness from file names or miss a side effect hidden behind a registration.
+
+**The context.** Provide `inventory.json` as scoped input with stable IDs, source locations, and evidence excerpts. The agent can inspect the relevant implementation and explain its conclusions against concrete findings.
+
+### Design principles
+
+- **Map capability boundaries.** Show where execution starts, which tools become available, what state they touch, which services they contact, and what permission evidence surrounds those effects.
+- **Prefer evidence over inference.** Findings come from a closed recognition matrix, and graph edges are added only when a documented relationship rule matches.
+- **Treat uncertainty as output.** Dynamic names, URLs, callees, and keys become explicit `unknown` findings rather than plausible guesses.
+- **Make inspection safe and repeatable.** Analysis never executes the target, and deterministic artifacts support reviews, diffs, and automation.
+
+## Examples
+
+Both examples analyze included fixtures without executing them.
+
+### 1. Basic Graphviz diagram
+
+Generate the diagram for the static-agent fixture:
 
 ```bash
 npm run analyze -- --target fixtures/static-agent --out /tmp/hbm-static-agent
 ```
 
-The command analyzes the fixture without executing it and writes `inventory.json`, `graph.dot`, and `graph.svg` to `/tmp/hbm-static-agent`. The resulting SVG looks like this:
+This complete run writes `inventory.json`, `graph.dot`, and `graph.svg` to `/tmp/hbm-static-agent`:
 
 ![Graphviz diagram of the static-agent fixture, showing entry points, module imports, a registered search tool, file and network access, and permission-gating edges](docs/images/static-agent-graph.svg)
 
-Each box is labeled with its node kind and readable name. This example shows:
+The diagram shows:
 
 - `start` edges from entry points to modules and `import` edges between modules.
 - A `registers` edge from `src/tools.ts` to the `search` tool.
 - `read` and `fetch` edges from `src/agent.ts#start` to `config.json` and the example API.
 - `permission-gating` edges from `tools.search` to the file and network findings.
 
-The DOT file retains stable node and edge identities even though the diagram displays their readable labels. When a relationship or value cannot be resolved statically, the diagram includes an `unknown` node labeled with its reason, such as `dynamic_url` or `uncertain_relationship`.
+### 2. Reviewing a customer-operations agent
 
-Exit codes:
+The `customer-ops-agent` fixture models a higher-impact scenario: an agent can look up orders and issue refunds. Its refund handler writes an audit file, calls a payment provider, and sends refund details to a caller-supplied webhook. This is the kind of change that deserves a capability review before deployment because a model-callable tool can move money and transmit customer data.
 
-- `0` — complete inventory
-- `2` — successful but incomplete inventory (`unknown` findings or coverage diagnostics)
-- `1` — abort (missing target, unloadable project, or unwritable output)
+```bash
+npm run analyze -- --target fixtures/customer-ops-agent --out /tmp/hbm-customer-ops
+```
 
-The analyzer writes only to `--out`, which must be outside the target repository. It parses source and project metadata. It does not install, compile, or run the target.
+The expected result is `incomplete` with exit code `2` because the webhook destination is dynamic. Graphviz still renders the partial map, preserving both confirmed boundaries and the unresolved destination:
 
-## Inventory categories
+![Graphviz diagram of a customer-operations agent, contrasting a permission-gated order lookup with refund, audit-file, and dynamic-webhook side effects](docs/images/customer-ops-agent-graph.svg)
+
+#### Insights from the graph
+
+1. **The exposed capabilities are immediately visible.** `src/tools.ts` registers `lookup_order` and `issue_refund`. The inventory records their handlers as `lookupOrder` and `issueRefund`, with source locations for the implementations in `src/handlers.ts`.
+2. **The order lookup has visible authorization evidence.** `permission: orders.read` has `permission-gating` edges to both the order-cache write and the CRM lookup request. A reviewer can see which effects follow the check.
+3. **The refund path needs authorization review.** `src/handlers.ts#issueRefund` has edges to the payment API, `refund-audit.log`, and a second network call, but none of those targets has a `permission-gating` edge. The analyzer found no later effect gated by a permission check in the same function.
+4. **The second refund request has an unresolved destination.** The `network: fetch` node and separate `unknown: dynamic_url` node correspond to `fetch(webhookUrl, ...)`. The method and payload are visible in the source evidence, but the analyzer does not guess where customer refund data will be sent.
+5. **Incomplete coverage is actionable.** Exit code `2` lets CI distinguish this result from a complete inventory. The graph and JSON identify a specific function and source span to investigate.
+
+#### Recommended next actions
+
+1. **Verify and enforce refund authorization.** Trace middleware and caller-side checks first. If centralized enforcement is absent, add a check such as `requirePermission("refunds.create")` before the payment and webhook calls, with tests for allowed and denied actors.
+2. **Constrain webhook egress.** Replace the arbitrary `webhookUrl` with a fixed endpoint or validate it against an explicit HTTPS host allowlist before sending the refund payload. Include protection against redirects and internal-network destinations when the URL can be influenced by a user or model.
+3. **Strengthen financial controls and auditability.** Add or verify order-ownership checks, refund limits, and idempotency keys. Record the actor, order, amount, and authorization decision in an access-controlled audit trail.
+4. **Re-run and compare the artifacts.** A local authorization fix should add `permission-gating` edges for the refund effects. A fixed webhook should remove the `dynamic_url` unknown and allow a complete run. Review the JSON or DOT diff in the pull request so new capabilities and endpoints remain visible over time.
+
+## Reference
+
+### What the analyzer recognizes
 
 | Category | Meaning |
 | --- | --- |
@@ -91,17 +137,33 @@ The analyzer writes only to `--out`, which must be outside the target repository
 | Network calls | `fetch`, `axios`, `got`, `http.request`, `https.request`, and `undici` request calls |
 | Permission checks | `authorize`, `checkPermission`, `requirePermission`, `can`, `assertPermission`, permission-literal guards, and authorization middleware identifiers |
 
-Each finding carries a stable id, source location, evidence excerpt, and `known` or `unknown` status.
+Each finding carries a stable ID, source location, evidence excerpt, and `known` or `unknown` status.
 
-## Unknown findings
+### Graph artifacts
+
+Each box is labeled with its node kind and readable name. The DOT file retains stable node and edge identities even though the diagram displays readable labels.
+
+Edges represent `start`, `call`, `registers`, `resource-access`, `permission-gating`, or `unknown` relationships. When a relationship or value cannot be resolved statically, the diagram includes an `unknown` node labeled with its reason, such as `dynamic_url` or `uncertain_relationship`. See the [graph evidence rules](COVERAGE.md#graph-evidence-rules).
+
+### Unknown findings and coverage
 
 `unknown` is a recorded result. The analyzer does not guess dynamic names, URLs, callees, keys, or permission subjects.
 
 A completed run with any unknown finding or coverage diagnostic has `status: "incomplete"`. Absence of a finding is not proof that a boundary does not exist outside the supported pattern matrix.
 
-Read `COVERAGE.md` for roots, traversal, exclusions, the closed pattern matrix, negative examples, and unknown reason codes.
+Read [COVERAGE.md](COVERAGE.md) for roots, traversal, exclusions, the closed pattern matrix, negative examples, and unknown reason codes.
 
-## Tests
+### Exit codes
+
+| Code | Meaning |
+| --- | --- |
+| `0` | Complete inventory |
+| `2` | Successful but incomplete inventory (`unknown` findings or coverage diagnostics) |
+| `1` | Abort (missing target, unloadable project, or unwritable output) |
+
+### Development
+
+For development in this repository, install dependencies with `npm ci`, then run:
 
 ```bash
 npm test

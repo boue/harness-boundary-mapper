@@ -1,0 +1,84 @@
+[
+  {
+    "id": "networkCall:src/handlers.ts:311:fetch:902377556722becd",
+    "category": "networkCall",
+    "kind": "fetch",
+    "status": "known",
+    "location": {
+      "path": "src/handlers.ts",
+      "start": 311,
+      "end": 426
+    },
+    "evidence": "fetch(\"https://crm.example.com/v1/orders/lookup\", { method: \"POST\", body: JSON.stringify({ orderId }), })",
+    "symbol": "fetch",
+    "fields": {
+      "client": {
+        "status": "known",
+        "value": "fetch"
+      },
+      "method": {
+        "status": "known",
+        "value": "POST"
+      },
+      "url": {
+        "status": "known",
+        "value": "https://crm.example.com/v1/orders/lookup"
+      }
+    }
+  },
+  {
+    "id": "networkCall:src/handlers.ts:618:fetch:84735a99e6a5b7a1",
+    "category": "networkCall",
+    "kind": "fetch",
+    "status": "known",
+    "location": {
+      "path": "src/handlers.ts",
+      "start": 618,
+      "end": 740
+    },
+    "evidence": "fetch(\"https://payments.example.com/v1/refunds\", { method: \"POST\", body: JSON.stringify({ orderId, amount }), })",
+    "symbol": "fetch",
+    "fields": {
+      "client": {
+        "status": "known",
+        "value": "fetch"
+      },
+      "method": {
+        "status": "known",
+        "value": "POST"
+      },
+      "url": {
+        "status": "known",
+        "value": "https://payments.example.com/v1/refunds"
+      }
+    }
+  },
+  {
+    "id": "networkCall:src/handlers.ts:750:fetch:df0508704d732119",
+    "category": "networkCall",
+    "kind": "fetch",
+    "status": "unknown",
+    "location": {
+      "path": "src/handlers.ts",
+      "start": 750,
+      "end": 861
+    },
+    "evidence": "fetch(webhookUrl, { method: \"POST\", body: JSON.stringify({ orderId, amount, status: \"refunded\" }), })",
+    "symbol": "fetch",
+    "fields": {
+      "client": {
+        "status": "known",
+        "value": "fetch"
+      },
+      "method": {
+        "status": "known",
+        "value": "POST"
+      },
+      "url": {
+        "status": "unknown",
+        "value": null,
+        "reason": "dynamic_url"
+      }
+    }
+  }
+]

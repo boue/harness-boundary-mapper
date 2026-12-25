@@ -1,0 +1,170 @@
+[
+  {
+    "id": "node:entry:package.json:entryPoint:package.json:0:package_main:3556154fedd4a81a",
+    "kind": "entry",
+    "label": "src/index.ts",
+    "status": "known",
+    "path": "package.json",
+    "findingId": "entryPoint:package.json:0:package_main:3556154fedd4a81a"
+  },
+  {
+    "id": "node:entry:src/index.ts:entryPoint:src/index.ts:0:root_file:e3bfe41167bf4420",
+    "kind": "entry",
+    "label": "src/index.ts",
+    "status": "known",
+    "path": "src/index.ts",
+    "findingId": "entryPoint:src/index.ts:0:root_file:e3bfe41167bf4420"
+  },
+  {
+    "id": "node:entry:src/index.ts:entryPoint:src/index.ts:19:exported_startup:8123f9e73647d901",
+    "kind": "entry",
+    "label": "main",
+    "status": "known",
+    "path": "src/index.ts",
+    "findingId": "entryPoint:src/index.ts:19:exported_startup:8123f9e73647d901"
+  },
+  {
+    "id": "node:function:src/auth.ts:checkPermission",
+    "kind": "function",
+    "label": "src/auth.ts#checkPermission",
+    "status": "known",
+    "path": "src/auth.ts"
+  },
+  {
+    "id": "node:function:src/handlers.ts:issueRefund",
+    "kind": "function",
+    "label": "src/handlers.ts#issueRefund",
+    "status": "known",
+    "path": "src/handlers.ts"
+  },
+  {
+    "id": "node:function:src/handlers.ts:lookupOrder",
+    "kind": "function",
+    "label": "src/handlers.ts#lookupOrder",
+    "status": "known",
+    "path": "src/handlers.ts"
+  },
+  {
+    "id": "node:function:src/index.ts:main",
+    "kind": "function",
+    "label": "src/index.ts#main",
+    "status": "known",
+    "path": "src/index.ts"
+  },
+  {
+    "id": "node:function:src/tools.ts:registerTool",
+    "kind": "function",
+    "label": "src/tools.ts#registerTool",
+    "status": "known",
+    "path": "src/tools.ts"
+  },
+  {
+    "id": "node:module:src/auth.ts:src/auth.ts",
+    "kind": "module",
+    "label": "src/auth.ts",
+    "status": "known",
+    "path": "src/auth.ts"
+  },
+  {
+    "id": "node:module:src/handlers.ts:src/handlers.ts",
+    "kind": "module",
+    "label": "src/handlers.ts",
+    "status": "known",
+    "path": "src/handlers.ts"
+  },
+  {
+    "id": "node:module:src/index.ts:src/index.ts",
+    "kind": "module",
+    "label": "src/index.ts",
+    "status": "known",
+    "path": "src/index.ts"
+  },
+  {
+    "id": "node:module:src/tools.ts:src/tools.ts",
+    "kind": "module",
+    "label": "src/tools.ts",
+    "status": "known",
+    "path": "src/tools.ts"
+  },
+  {
+    "id": "node:network:src/handlers.ts:networkCall:src/handlers.ts:311:fetch:902377556722becd",
+    "kind": "network",
+    "label": "https://crm.example.com/v1/orders/lookup",
+    "status": "known",
+    "path": "src/handlers.ts",
+    "findingId": "networkCall:src/handlers.ts:311:fetch:902377556722becd"
+  },
+  {
+    "id": "node:network:src/handlers.ts:networkCall:src/handlers.ts:618:fetch:84735a99e6a5b7a1",
+    "kind": "network",
+    "label": "https://payments.example.com/v1/refunds",
+    "status": "known",
+    "path": "src/handlers.ts",
+    "findingId": "networkCall:src/handlers.ts:618:fetch:84735a99e6a5b7a1"
+  },
+  {
+    "id": "node:network:src/handlers.ts:networkCall:src/handlers.ts:750:fetch:df0508704d732119",
+    "kind": "network",
+    "label": "fetch",
+    "status": "unknown",
+    "path": "src/handlers.ts",
+    "findingId": "networkCall:src/handlers.ts:750:fetch:df0508704d732119",
+    "reason": "dynamic_url"
+  },
+  {
+    "id": "node:permission:src/handlers.ts:permissionCheck:src/handlers.ts:207:checkPermission:b2e91db47d5a4158",
+    "kind": "permission",
+    "label": "orders.read",
+    "status": "known",
+    "path": "src/handlers.ts",
+    "findingId": "permissionCheck:src/handlers.ts:207:checkPermission:b2e91db47d5a4158"
+  },
+  {
+    "id": "node:repository:.:customer-ops-agent",
+    "kind": "repository",
+    "label": "customer-ops-agent",
+    "status": "known",
+    "path": "."
+  },
+  {
+    "id": "node:state:src/handlers.ts:stateAccess:src/handlers.ts:260:write:0ee8a234b3414169",
+    "kind": "state",
+    "label": "last-order-id",
+    "status": "known",
+    "path": "src/handlers.ts",
+    "findingId": "stateAccess:src/handlers.ts:260:write:0ee8a234b3414169"
+  },
+  {
+    "id": "node:state:src/handlers.ts:stateAccess:src/handlers.ts:537:write:74905a821167ef41",
+    "kind": "state",
+    "label": "refund-audit.log",
+    "status": "known",
+    "path": "src/handlers.ts",
+    "findingId": "stateAccess:src/handlers.ts:537:write:74905a821167ef41"
+  },
+  {
+    "id": "node:tool:src/tools.ts:toolRegistration:src/tools.ts:151:registerTool:2a3ee5bf5381e274",
+    "kind": "tool",
+    "label": "lookup_order",
+    "status": "known",
+    "path": "src/tools.ts",
+    "findingId": "toolRegistration:src/tools.ts:151:registerTool:2a3ee5bf5381e274"
+  },
+  {
+    "id": "node:tool:src/tools.ts:toolRegistration:src/tools.ts:213:registerTool:5cd998ed2f2a16c7",
+    "kind": "tool",
+    "label": "issue_refund",
+    "status": "known",
+    "path": "src/tools.ts",
+    "findingId": "toolRegistration:src/tools.ts:213:registerTool:5cd998ed2f2a16c7"
+  },
+  {
+    "id": "node:unknown:src/handlers.ts:unknown:networkCall:src/handlers.ts:750:dynamic_url:b9f5c4f681de863f",
+    "kind": "unknown",
+    "label": "dynamic_url",
+    "status": "unknown",
+    "path": "src/handlers.ts",
+    "findingId": "networkCall:src/handlers.ts:750:fetch:df0508704d732119",
+    "reason": "dynamic_url"
+  }
+]

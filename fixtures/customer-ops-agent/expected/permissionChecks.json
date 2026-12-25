@@ -1,0 +1,25 @@
+[
+  {
+    "id": "permissionCheck:src/handlers.ts:207:checkPermission:b2e91db47d5a4158",
+    "category": "permissionCheck",
+    "kind": "checkPermission",
+    "status": "known",
+    "location": {
+      "path": "src/handlers.ts",
+      "start": 207,
+      "end": 237
+    },
+    "evidence": "checkPermission(\"orders.read\")",
+    "symbol": "orders.read",
+    "fields": {
+      "check": {
+        "status": "known",
+        "value": "checkPermission"
+      },
+      "subject": {
+        "status": "known",
+        "value": "orders.read"
+      }
+    }
+  }
+]

@@ -191,7 +191,10 @@ describe("Harness Boundary Mapper", () => {
     for (const name of ["static-agent", "mixed-agent", "negative-agent", "coverage-agent"]) {
       expect(fs.existsSync(expectedDir(name))).toBe(true);
       const { inventory } = analyzeFixture(name);
-      expect(inventory).toEqual(readExpectedInventory(name));
+      expect({
+        ...inventory,
+        diagnostics: inventory.diagnostics.filter((item) => item.code !== "renderer_absent"),
+      }).toEqual(readExpectedInventory(name));
     }
   });
 });

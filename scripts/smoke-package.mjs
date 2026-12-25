@@ -1,0 +1,86 @@
+import { spawnSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "hbm-package-"));
+const packDir = path.join(tempRoot, "pack");
+const consumerDir = path.join(tempRoot, "consumer");
+const outputDir = path.join(tempRoot, "output");
+const npm = process.platform === "win32" ? "npm.cmd" : "npm";
+
+function run(command, args, options = {}) {
+  const result = spawnSync(command, args, { encoding: "utf8", ...options });
+  if (result.error) throw result.error;
+  if (result.status !== 0) {
+    throw new Error(
+      `${command} ${args.join(" ")} failed (${result.status})\n${result.stdout ?? ""}${result.stderr ?? ""}`,
+    );
+  }
+  return result;
+}
+
+try {
+  fs.mkdirSync(packDir);
+  fs.mkdirSync(consumerDir);
+  fs.writeFileSync(
+    path.join(consumerDir, "package.json"),
+    `${JSON.stringify({ private: true, type: "module" }, null, 2)}\n`,
+  );
+
+  const packed = run(npm, ["pack", "--json", "--pack-destination", packDir], {
+    cwd: packageRoot,
+  });
+  const [{ filename }] = JSON.parse(packed.stdout);
+  run(npm, ["install", "--no-audit", "--no-fund", path.join(packDir, filename)], {
+    cwd: consumerDir,
+  });
+
+  const executable = path.join(
+    consumerDir,
+    "node_modules",
+    ".bin",
+    process.platform === "win32" ? "harness-boundary-mapper.cmd" : "harness-boundary-mapper",
+  );
+  const analyzed = run(
+    executable,
+    ["--target", path.join(packageRoot, "fixtures", "static-agent"), "--out", outputDir],
+    {
+      cwd: consumerDir,
+      env: { ...process.env, HARNESS_BOUNDARY_RENDERER: "absent" },
+    },
+  );
+  if (analyzed.stdout.trim() !== "complete") {
+    throw new Error(`Unexpected CLI output: ${analyzed.stdout}`);
+  }
+
+  const inventory = JSON.parse(fs.readFileSync(path.join(outputDir, "inventory.json"), "utf8"));
+  if (inventory.schemaVersion !== "1.0.0" || inventory.status !== "complete") {
+    throw new Error("Packed CLI produced an invalid inventory header");
+  }
+  if (!fs.existsSync(path.join(outputDir, "graph.dot"))) {
+    throw new Error("Packed CLI did not emit graph.dot");
+  }
+
+  run(
+    process.execPath,
+    [
+      "--input-type=module",
+      "-e",
+      `import { createRequire } from "node:module";
+import { analyzeRepository, SCHEMA_VERSION } from "harness-boundary-mapper";
+const require = createRequire(process.cwd() + "/package.json");
+const schema = require("harness-boundary-mapper/schema/inventory.schema.json");
+if (typeof analyzeRepository !== "function" || SCHEMA_VERSION !== "1.0.0" || !schema.$id.includes("boue/harness-boundary-mapper")) {
+  throw new Error("Package exports failed smoke verification");
+}`,
+    ],
+    { cwd: consumerDir },
+  );
+
+  process.stdout.write("Packed CLI, library exports, schema export, and output artifacts passed.\n");
+} finally {
+  fs.rmSync(tempRoot, { recursive: true, force: true });
+}

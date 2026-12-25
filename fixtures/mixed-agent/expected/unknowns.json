@@ -1,0 +1,95 @@
+[
+  {
+    "id": "unknown:coverage:src/boot.ts:558:unresolved_import:b5d351b0ce81e514",
+    "reason": "unresolved_import",
+    "category": "coverage",
+    "location": {
+      "path": "src/boot.ts",
+      "start": 558,
+      "end": 584
+    },
+    "evidence": "import(\"./missing-module\")"
+  },
+  {
+    "id": "unknown:coverage:src/boot.ts:594:dynamic_module_specifier:81e8e3e6d717f70b",
+    "reason": "dynamic_module_specifier",
+    "category": "coverage",
+    "location": {
+      "path": "src/boot.ts",
+      "start": 594,
+      "end": 610
+    },
+    "evidence": "import(toolName)"
+  },
+  {
+    "id": "unknown:coverage:src/boot.ts:614:unsupported_syntax:11d324b47a3370a8",
+    "reason": "unsupported_syntax",
+    "category": "coverage",
+    "location": {
+      "path": "src/boot.ts",
+      "start": 614,
+      "end": 627
+    },
+    "evidence": "eval(\"1 + 1\")",
+    "relatedFindingId": null
+  },
+  {
+    "id": "unknown:coverage:src/broken.ts:0:parse_diagnostic:aae62ad3157b60fa",
+    "reason": "parse_diagnostic",
+    "category": "coverage",
+    "location": {
+      "path": "src/broken.ts",
+      "start": 0,
+      "end": 40
+    },
+    "evidence": "':' expected."
+  },
+  {
+    "id": "unknown:networkCall:src/boot.ts:341:dynamic_url:85813c2538782d1a",
+    "reason": "dynamic_url",
+    "category": "networkCall",
+    "location": {
+      "path": "src/boot.ts",
+      "start": 341,
+      "end": 375
+    },
+    "evidence": "fetch(endpoint, { method: \"GET\" })",
+    "relatedFindingId": "networkCall:src/boot.ts:341:fetch:3fe44ac6f1c21284"
+  },
+  {
+    "id": "unknown:permissionCheck:src/boot.ts:523:dynamic_permission_subject:08bb2c2487e03a53",
+    "reason": "dynamic_permission_subject",
+    "category": "permissionCheck",
+    "location": {
+      "path": "src/boot.ts",
+      "start": 523,
+      "end": 547
+    },
+    "evidence": "checkPermission(subject)",
+    "relatedFindingId": "permissionCheck:src/boot.ts:523:checkPermission:157cc74263348ff9"
+  },
+  {
+    "id": "unknown:stateAccess:src/boot.ts:430:dynamic_state_key:47dc51fec8e1a7aa",
+    "reason": "dynamic_state_key",
+    "category": "stateAccess",
+    "location": {
+      "path": "src/boot.ts",
+      "start": 430,
+      "end": 458
+    },
+    "evidence": "fs.readFileSync(key, \"utf8\")",
+    "relatedFindingId": "stateAccess:src/boot.ts:430:read:3b506c66bc55bc33"
+  },
+  {
+    "id": "unknown:toolRegistration:src/boot.ts:233:dynamic_tool_name:4651e5f3ac69b86a",
+    "reason": "dynamic_tool_name",
+    "category": "toolRegistration",
+    "location": {
+      "path": "src/boot.ts",
+      "start": 233,
+      "end": 272
+    },
+    "evidence": "registerTool(toolName, () => undefined)",
+    "relatedFindingId": "toolRegistration:src/boot.ts:233:registerTool:6ff9026623714ea6"
+  }
+]

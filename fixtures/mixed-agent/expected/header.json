@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0.0",
+  "status": "incomplete",
+  "repository": {
+    "name": "mixed-agent",
+    "path": "."
+  },
+  "coverage": {
+    "roots": [
+      "src/index.ts"
+    ],
+    "analyzed": [
+      "src/boot.ts",
+      "src/broken.ts",
+      "src/index.ts"
+    ],
+    "excluded": [],
+    "unresolved": [
+      {
+        "path": "src/boot.ts",
+        "reason": "dynamic_module_specifier"
+      },
+      {
+        "path": "src/boot.ts:./missing-module",
+        "reason": "unresolved_import"
+      }
+    ]
+  }
+}

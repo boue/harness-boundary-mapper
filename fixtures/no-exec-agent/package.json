@@ -1,0 +1,5 @@
+{
+  "name": "no-exec-agent",
+  "type": "module",
+  "main": "src/index.ts"
+}

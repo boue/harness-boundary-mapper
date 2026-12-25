@@ -1,0 +1,12 @@
+export { analyzeRepository } from "./analyze.js";
+export { emitDot } from "./graph.js";
+export { inventorySchemaErrors, assertValidInventory } from "./validate.js";
+export { AnalyzerAbortError, SCHEMA_VERSION, UNKNOWN_REASONS } from "./types.js";
+export type {
+  AnalyzeOptions,
+  AnalyzeResult,
+  Finding,
+  Inventory,
+  UnknownFinding,
+  UnknownReason,
+} from "./types.js";

@@ -1,0 +1,29 @@
+[
+  {
+    "id": "networkCall:src/index.ts:33:fetch:ed3c4f1aff5a7139",
+    "category": "networkCall",
+    "kind": "fetch",
+    "status": "known",
+    "location": {
+      "path": "src/index.ts",
+      "start": 33,
+      "end": 69
+    },
+    "evidence": "fetch(\"https://coverage.example/ok\")",
+    "symbol": "fetch",
+    "fields": {
+      "client": {
+        "status": "known",
+        "value": "fetch"
+      },
+      "method": {
+        "status": "known",
+        "value": "GET"
+      },
+      "url": {
+        "status": "known",
+        "value": "https://coverage.example/ok"
+      }
+    }
+  }
+]

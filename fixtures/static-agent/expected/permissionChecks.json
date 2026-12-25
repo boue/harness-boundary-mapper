@@ -1,0 +1,25 @@
+[
+  {
+    "id": "permissionCheck:src/agent.ts:212:checkPermission:798be09e9198510f",
+    "category": "permissionCheck",
+    "kind": "checkPermission",
+    "status": "known",
+    "location": {
+      "path": "src/agent.ts",
+      "start": 212,
+      "end": 243
+    },
+    "evidence": "checkPermission(\"tools.search\")",
+    "symbol": "tools.search",
+    "fields": {
+      "check": {
+        "status": "known",
+        "value": "checkPermission"
+      },
+      "subject": {
+        "status": "known",
+        "value": "tools.search"
+      }
+    }
+  }
+]

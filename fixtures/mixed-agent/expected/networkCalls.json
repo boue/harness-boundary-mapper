@@ -1,0 +1,30 @@
+[
+  {
+    "id": "networkCall:src/boot.ts:341:fetch:3fe44ac6f1c21284",
+    "category": "networkCall",
+    "kind": "fetch",
+    "status": "unknown",
+    "location": {
+      "path": "src/boot.ts",
+      "start": 341,
+      "end": 375
+    },
+    "evidence": "fetch(endpoint, { method: \"GET\" })",
+    "symbol": "fetch",
+    "fields": {
+      "client": {
+        "status": "known",
+        "value": "fetch"
+      },
+      "method": {
+        "status": "known",
+        "value": "GET"
+      },
+      "url": {
+        "status": "unknown",
+        "value": null,
+        "reason": "dynamic_url"
+      }
+    }
+  }
+]

@@ -1,0 +1,197 @@
+import { spawnSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+import { analyzeRepository, inventorySchemaErrors } from "../src/index.ts";
+import { AnalyzerAbortError } from "../src/types.ts";
+import {
+  analyzeFixture,
+  expectedDir,
+  fixturePath,
+  makeTempDir,
+  parseDotIds,
+  readExpectedInventory,
+  snapshotTree,
+} from "./helpers.ts";
+
+const graphvizAvailable = spawnSync("dot", ["-V"], { stdio: "ignore" }).status === 0;
+
+describe("Harness Boundary Mapper", () => {
+  it("inventories all five categories on the static agent fixture", () => {
+    const { inventory } = analyzeFixture("static-agent");
+    expect(inventory.entryPoints.length).toBeGreaterThan(0);
+    expect(inventory.toolRegistrations.some((finding) => finding.fields.name?.value === "search")).toBe(true);
+    expect(inventory.stateAccesses.some((finding) => finding.fields.key?.value === "config.json")).toBe(true);
+    expect(inventory.networkCalls.some((finding) => finding.fields.url?.value === "https://api.example.com/v1/search")).toBe(true);
+    expect(inventory.networkCalls.some((finding) => finding.fields.method?.value === "POST")).toBe(true);
+    expect(inventory.permissionChecks.some((finding) => finding.fields.subject?.value === "tools.search")).toBe(true);
+    expect(inventorySchemaErrors(inventory)).toEqual([]);
+  });
+
+  it("marks dynamic mixed-agent behavior unknown and incomplete", () => {
+    const { inventory } = analyzeFixture("mixed-agent");
+    expect(inventory.status).toBe("incomplete");
+    expect(inventory.unknowns.some((item) => item.reason === "dynamic_tool_name")).toBe(true);
+    expect(inventory.unknowns.some((item) => item.reason === "dynamic_url")).toBe(true);
+    expect(inventory.unknowns.some((item) => item.reason === "dynamic_state_key")).toBe(true);
+    expect(inventory.unknowns.some((item) => item.reason === "dynamic_module_specifier")).toBe(true);
+    expect(inventory.unknowns.some((item) => item.reason === "unresolved_import")).toBe(true);
+    expect(inventory.unknowns.some((item) => item.reason === "parse_diagnostic")).toBe(true);
+    expect(inventory.unknowns.some((item) => item.reason === "unsupported_syntax")).toBe(true);
+    expect(inventory.unknowns.some((item) => item.reason === "dynamic_permission_subject")).toBe(true);
+    const network = inventory.networkCalls.find((finding) => finding.kind === "fetch");
+    expect(network?.fields.method?.value).toBe("GET");
+    expect(network?.fields.url?.status).toBe("unknown");
+  });
+
+  it("aborts when the target project cannot be loaded", () => {
+    expect(() =>
+      analyzeRepository({
+        targetPath: fixturePath("unloadable-agent"),
+        outputDir: makeTempDir("hbm-unloadable-"),
+      }),
+    ).toThrow(AnalyzerAbortError);
+
+    expect(() =>
+      analyzeRepository({
+        targetPath: path.join(fixturePath("unloadable-agent"), "missing"),
+        outputDir: makeTempDir("hbm-missing-"),
+      }),
+    ).toThrow(AnalyzerAbortError);
+  });
+
+  it("validates output against the JSON Schema and source evidence spans", () => {
+    const { inventory } = analyzeFixture("static-agent");
+    expect(inventorySchemaErrors(inventory)).toEqual([]);
+    const source = fs.readFileSync(path.join(fixturePath("static-agent"), "src/agent.ts"), "utf8");
+    const network = inventory.networkCalls.find((finding) => finding.location.path === "src/agent.ts");
+    expect(network).toBeDefined();
+    if (!network) return;
+    expect(source.slice(network.location.start, network.location.end)).toContain("fetch");
+    expect(network.evidence).toContain("fetch");
+  });
+
+  it("emits graph edges only when evidence rules match", () => {
+    const { inventory } = analyzeFixture("static-agent");
+    expect(inventory.graph.edges.some((edge) => edge.kind === "start")).toBe(true);
+    expect(inventory.graph.edges.some((edge) => edge.kind === "registers")).toBe(true);
+    expect(inventory.graph.edges.some((edge) => edge.kind === "resource-access")).toBe(true);
+    expect(inventory.graph.edges.some((edge) => edge.kind === "permission-gating")).toBe(true);
+    expect(inventory.graph.nodes.some((node) => node.kind === "tool")).toBe(true);
+  });
+
+  it("emits DOT with the same node and edge ids as JSON", () => {
+    const first = analyzeFixture("static-agent");
+    const second = analyzeFixture("static-agent");
+    const dot = fs.readFileSync(first.dotPath, "utf8");
+    const parsed = parseDotIds(dot);
+    expect(parsed.nodes.sort()).toEqual(first.inventory.graph.nodes.map((node) => node.id).sort());
+    expect(parsed.edges.map((edge) => `${edge.from}->${edge.to}`).sort()).toEqual(
+      first.inventory.graph.edges.map((edge) => `${edge.from}->${edge.to}`).sort(),
+    );
+    expect(fs.readFileSync(first.dotPath, "utf8")).toBe(fs.readFileSync(second.dotPath, "utf8"));
+    expect(JSON.stringify(first.inventory)).toBe(JSON.stringify(second.inventory));
+  });
+
+  it.skipIf(!graphvizAvailable)("renders a diagram when Graphviz is available", () => {
+    const previous = process.env.HARNESS_BOUNDARY_RENDERER;
+    delete process.env.HARNESS_BOUNDARY_RENDERER;
+    const result = analyzeFixture("static-agent");
+    if (previous) process.env.HARNESS_BOUNDARY_RENDERER = previous;
+    expect(result.renderedPath).toBeDefined();
+    if (!result.renderedPath) return;
+    expect(fs.statSync(result.renderedPath).size).toBeGreaterThan(0);
+  });
+
+  it("still writes JSON and DOT when the renderer is absent", () => {
+    const previous = process.env.HARNESS_BOUNDARY_RENDERER;
+    process.env.HARNESS_BOUNDARY_RENDERER = "absent";
+    const result = analyzeFixture("static-agent");
+    if (previous) process.env.HARNESS_BOUNDARY_RENDERER = previous;
+    else delete process.env.HARNESS_BOUNDARY_RENDERER;
+    expect(fs.existsSync(result.jsonPath)).toBe(true);
+    expect(fs.existsSync(result.dotPath)).toBe(true);
+    expect(result.renderedPath).toBeUndefined();
+    expect(result.inventory.diagnostics.some((item) => item.code === "renderer_absent")).toBe(true);
+  });
+
+  it("does not execute the target agent runtime", () => {
+    const sentinel = path.join(fixturePath("no-exec-agent"), "EXECUTED");
+    if (fs.existsSync(sentinel)) fs.unlinkSync(sentinel);
+    analyzeFixture("no-exec-agent");
+    expect(fs.existsSync(sentinel)).toBe(false);
+  });
+
+  it("does not mutate the analyzed repository", () => {
+    const target = fixturePath("static-agent");
+    const before = snapshotTree(target);
+    analyzeFixture("static-agent");
+    const after = snapshotTree(target);
+    expect(after).toEqual(before);
+  });
+
+  it("rejects output inside the analyzed repository without mutating it", () => {
+    const target = fixturePath("static-agent");
+    const before = snapshotTree(target);
+    for (const outputDir of [target, path.join(target, "hbm-out")]) {
+      let error: unknown;
+      try {
+        analyzeRepository({ targetPath: target, outputDir });
+      } catch (caught) {
+        error = caught;
+      }
+      expect(error).toMatchObject({
+        name: "AnalyzerAbortError",
+        code: "output_inside_target",
+      });
+    }
+    expect(snapshotTree(target)).toEqual(before);
+  });
+
+  it("records excluded node_modules files in coverage instead of analyzing them", () => {
+    const { inventory } = analyzeFixture("coverage-agent");
+    expect(inventory.coverage.analyzed.includes("src/index.ts")).toBe(true);
+    expect(inventory.coverage.analyzed.some((file) => file.includes("node_modules"))).toBe(false);
+    expect(inventory.coverage.excluded.some((item) => item.path === "node_modules")).toBe(true);
+    expect(inventory.diagnostics.some((item) => item.code === "coverage_skipped" && item.path === "node_modules")).toBe(true);
+    expect(inventory.networkCalls.some((finding) => finding.fields.url?.value === "https://hidden.example/should-not-appear")).toBe(false);
+  });
+
+  it("does not treat matrix negative examples as positive findings", () => {
+    const { inventory } = analyzeFixture("negative-agent");
+    expect(inventory.entryPoints.some((finding) => finding.location.path.endsWith(".test.ts"))).toBe(false);
+    expect(inventory.networkCalls).toEqual([]);
+    expect(inventory.stateAccesses).toEqual([]);
+    expect(inventory.permissionChecks).toEqual([]);
+    expect(inventory.toolRegistrations).toEqual([]);
+  });
+
+  it("records an unreadable source file instead of dropping it", () => {
+    const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "hbm-unreadable-"));
+    fs.cpSync(fixturePath("coverage-agent"), tempRoot, { recursive: true });
+    const secret = path.join(tempRoot, "src", "secret.ts");
+    fs.writeFileSync(secret, "export const secret = fetch('https://secret.example');\n");
+    fs.chmodSync(secret, 0);
+    try {
+      const outputDir = makeTempDir("hbm-unreadable-out-");
+      const { inventory } = analyzeRepository({ targetPath: tempRoot, outputDir });
+      expect(
+        inventory.unknowns.some((item) => item.reason === "file_unreadable") ||
+          inventory.coverage.unresolved.some((item) => item.reason === "file_unreadable") ||
+          inventory.diagnostics.some((item) => item.code === "file_unreadable"),
+      ).toBe(true);
+    } finally {
+      fs.chmodSync(secret, 0o644);
+      fs.rmSync(tempRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("matches checked-in expected inventories", () => {
+    for (const name of ["static-agent", "mixed-agent", "negative-agent", "coverage-agent"]) {
+      expect(fs.existsSync(expectedDir(name))).toBe(true);
+      const { inventory } = analyzeFixture(name);
+      expect(inventory).toEqual(readExpectedInventory(name));
+    }
+  });
+});

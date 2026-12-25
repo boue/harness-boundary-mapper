@@ -1,0 +1,34 @@
+[
+  {
+    "id": "stateAccess:src/boot.ts:430:read:3b506c66bc55bc33",
+    "category": "stateAccess",
+    "kind": "read",
+    "status": "unknown",
+    "location": {
+      "path": "src/boot.ts",
+      "start": 430,
+      "end": 458
+    },
+    "evidence": "fs.readFileSync(key, \"utf8\")",
+    "symbol": "fs.readFileSync",
+    "fields": {
+      "store": {
+        "status": "known",
+        "value": "fs"
+      },
+      "method": {
+        "status": "known",
+        "value": "readFileSync"
+      },
+      "access": {
+        "status": "known",
+        "value": "read"
+      },
+      "key": {
+        "status": "unknown",
+        "value": null,
+        "reason": "dynamic_state_key"
+      }
+    }
+  }
+]

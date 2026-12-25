@@ -1,0 +1,30 @@
+[
+  {
+    "id": "edge:resource-access:node:function:src/index.ts:main:node:network:src/index.ts:networkCall:src/index.ts:33:fetch:ed3c4f1aff5a7139:fetch",
+    "kind": "resource-access",
+    "from": "node:function:src/index.ts:main",
+    "to": "node:network:src/index.ts:networkCall:src/index.ts:33:fetch:ed3c4f1aff5a7139",
+    "label": "fetch"
+  },
+  {
+    "id": "edge:start:node:entry:package.json:entryPoint:package.json:0:package_main:e5f6f345a95b2b40:node:module:src/index.ts:src/index.ts:",
+    "kind": "start",
+    "from": "node:entry:package.json:entryPoint:package.json:0:package_main:e5f6f345a95b2b40",
+    "to": "node:module:src/index.ts:src/index.ts",
+    "label": "start"
+  },
+  {
+    "id": "edge:start:node:entry:src/index.ts:entryPoint:src/index.ts:0:exported_startup:4a693ff2543e8f4b:node:module:src/index.ts:src/index.ts:",
+    "kind": "start",
+    "from": "node:entry:src/index.ts:entryPoint:src/index.ts:0:exported_startup:4a693ff2543e8f4b",
+    "to": "node:module:src/index.ts:src/index.ts",
+    "label": "start"
+  },
+  {
+    "id": "edge:start:node:entry:src/index.ts:entryPoint:src/index.ts:0:root_file:a3333a61ce37bf6c:node:module:src/index.ts:src/index.ts:",
+    "kind": "start",
+    "from": "node:entry:src/index.ts:entryPoint:src/index.ts:0:root_file:a3333a61ce37bf6c",
+    "to": "node:module:src/index.ts:src/index.ts",
+    "label": "start"
+  }
+]

@@ -1,0 +1,9 @@
+[
+  {
+    "id": "diagnostic:coverage_skipped:53320e16e013bbbb",
+    "code": "coverage_skipped",
+    "message": "Excluded directory node_modules",
+    "path": "node_modules",
+    "reason": "coverage_skipped"
+  }
+]

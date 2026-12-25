@@ -1,0 +1,8 @@
+{
+  "name": "static-agent",
+  "type": "module",
+  "main": "src/index.ts",
+  "bin": {
+    "static-agent": "src/cli.ts"
+  }
+}

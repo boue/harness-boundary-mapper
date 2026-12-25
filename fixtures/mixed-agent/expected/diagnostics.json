@@ -1,0 +1,23 @@
+[
+  {
+    "id": "diagnostic:dynamic_module_specifier:a5c888bc967e3682",
+    "code": "dynamic_module_specifier",
+    "message": "Dynamic module specifier in src/boot.ts",
+    "path": "src/boot.ts",
+    "reason": "dynamic_module_specifier"
+  },
+  {
+    "id": "diagnostic:parse_diagnostic:74f98dece18a5dcb",
+    "code": "parse_diagnostic",
+    "message": "Parse diagnostic in src/broken.ts",
+    "path": "src/broken.ts",
+    "reason": "parse_diagnostic"
+  },
+  {
+    "id": "diagnostic:unresolved_import:58033e20ccc8f699",
+    "code": "unresolved_import",
+    "message": "Unresolved import ./missing-module from src/boot.ts",
+    "path": "src/boot.ts",
+    "reason": "unresolved_import"
+  }
+]

@@ -1,0 +1,29 @@
+[
+  {
+    "id": "toolRegistration:src/tools.ts:160:registerTool:bde55312b5f31e2d",
+    "category": "toolRegistration",
+    "kind": "registerTool",
+    "status": "known",
+    "location": {
+      "path": "src/tools.ts",
+      "start": 160,
+      "end": 216
+    },
+    "evidence": "registerTool({ name: \"search\", handler: searchHandler })",
+    "symbol": "search",
+    "fields": {
+      "name": {
+        "status": "known",
+        "value": "search"
+      },
+      "handler": {
+        "status": "known",
+        "value": "searchHandler"
+      },
+      "site": {
+        "status": "known",
+        "value": "registerTool"
+      }
+    }
+  }
+]

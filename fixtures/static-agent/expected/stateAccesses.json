@@ -1,0 +1,33 @@
+[
+  {
+    "id": "stateAccess:src/agent.ts:287:read:053b292dc56e1b34",
+    "category": "stateAccess",
+    "kind": "read",
+    "status": "known",
+    "location": {
+      "path": "src/agent.ts",
+      "start": 287,
+      "end": 325
+    },
+    "evidence": "fs.readFileSync(\"config.json\", \"utf8\")",
+    "symbol": "fs.readFileSync",
+    "fields": {
+      "store": {
+        "status": "known",
+        "value": "fs"
+      },
+      "method": {
+        "status": "known",
+        "value": "readFileSync"
+      },
+      "access": {
+        "status": "known",
+        "value": "read"
+      },
+      "key": {
+        "status": "known",
+        "value": "config.json"
+      }
+    }
+  }
+]

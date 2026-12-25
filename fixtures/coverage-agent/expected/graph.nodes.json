@@ -1,0 +1,55 @@
+[
+  {
+    "id": "node:entry:package.json:entryPoint:package.json:0:package_main:e5f6f345a95b2b40",
+    "kind": "entry",
+    "label": "src/index.ts",
+    "status": "known",
+    "path": "package.json",
+    "findingId": "entryPoint:package.json:0:package_main:e5f6f345a95b2b40"
+  },
+  {
+    "id": "node:entry:src/index.ts:entryPoint:src/index.ts:0:exported_startup:4a693ff2543e8f4b",
+    "kind": "entry",
+    "label": "main",
+    "status": "known",
+    "path": "src/index.ts",
+    "findingId": "entryPoint:src/index.ts:0:exported_startup:4a693ff2543e8f4b"
+  },
+  {
+    "id": "node:entry:src/index.ts:entryPoint:src/index.ts:0:root_file:a3333a61ce37bf6c",
+    "kind": "entry",
+    "label": "src/index.ts",
+    "status": "known",
+    "path": "src/index.ts",
+    "findingId": "entryPoint:src/index.ts:0:root_file:a3333a61ce37bf6c"
+  },
+  {
+    "id": "node:function:src/index.ts:main",
+    "kind": "function",
+    "label": "src/index.ts#main",
+    "status": "known",
+    "path": "src/index.ts"
+  },
+  {
+    "id": "node:module:src/index.ts:src/index.ts",
+    "kind": "module",
+    "label": "src/index.ts",
+    "status": "known",
+    "path": "src/index.ts"
+  },
+  {
+    "id": "node:network:src/index.ts:networkCall:src/index.ts:33:fetch:ed3c4f1aff5a7139",
+    "kind": "network",
+    "label": "https://coverage.example/ok",
+    "status": "known",
+    "path": "src/index.ts",
+    "findingId": "networkCall:src/index.ts:33:fetch:ed3c4f1aff5a7139"
+  },
+  {
+    "id": "node:repository:.:coverage-agent",
+    "kind": "repository",
+    "label": "coverage-agent",
+    "status": "known",
+    "path": "."
+  }
+]

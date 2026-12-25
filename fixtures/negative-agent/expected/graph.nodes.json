@@ -1,0 +1,60 @@
+[
+  {
+    "id": "node:entry:package.json:entryPoint:package.json:0:package_main:e5f6f345a95b2b40",
+    "kind": "entry",
+    "label": "src/index.ts",
+    "status": "known",
+    "path": "package.json",
+    "findingId": "entryPoint:package.json:0:package_main:e5f6f345a95b2b40"
+  },
+  {
+    "id": "node:entry:src/index.ts:entryPoint:src/index.ts:0:root_file:c02702563ef62c07",
+    "kind": "entry",
+    "label": "src/index.ts",
+    "status": "known",
+    "path": "src/index.ts",
+    "findingId": "entryPoint:src/index.ts:0:root_file:c02702563ef62c07"
+  },
+  {
+    "id": "node:function:src/index.test.ts:main",
+    "kind": "function",
+    "label": "src/index.test.ts#main",
+    "status": "known",
+    "path": "src/index.test.ts"
+  },
+  {
+    "id": "node:function:src/index.ts:helper",
+    "kind": "function",
+    "label": "src/index.ts#helper",
+    "status": "known",
+    "path": "src/index.ts"
+  },
+  {
+    "id": "node:function:src/index.ts:login",
+    "kind": "function",
+    "label": "src/index.ts#login",
+    "status": "known",
+    "path": "src/index.ts"
+  },
+  {
+    "id": "node:module:src/index.test.ts:src/index.test.ts",
+    "kind": "module",
+    "label": "src/index.test.ts",
+    "status": "known",
+    "path": "src/index.test.ts"
+  },
+  {
+    "id": "node:module:src/index.ts:src/index.ts",
+    "kind": "module",
+    "label": "src/index.ts",
+    "status": "known",
+    "path": "src/index.ts"
+  },
+  {
+    "id": "node:repository:.:negative-agent",
+    "kind": "repository",
+    "label": "negative-agent",
+    "status": "known",
+    "path": "."
+  }
+]

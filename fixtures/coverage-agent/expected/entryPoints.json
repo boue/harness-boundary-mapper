@@ -1,0 +1,67 @@
+[
+  {
+    "id": "entryPoint:package.json:0:package_main:e5f6f345a95b2b40",
+    "category": "entryPoint",
+    "kind": "package_main",
+    "status": "known",
+    "location": {
+      "path": "package.json",
+      "start": 0,
+      "end": 77
+    },
+    "evidence": "package_main:src/index.ts",
+    "symbol": "src/index.ts",
+    "fields": {
+      "target": {
+        "status": "known",
+        "value": "src/index.ts"
+      },
+      "declared": {
+        "status": "known",
+        "value": "src/index.ts"
+      }
+    }
+  },
+  {
+    "id": "entryPoint:src/index.ts:0:exported_startup:4a693ff2543e8f4b",
+    "category": "entryPoint",
+    "kind": "exported_startup",
+    "status": "known",
+    "location": {
+      "path": "src/index.ts",
+      "start": 0,
+      "end": 72
+    },
+    "evidence": "export function main(): void { fetch(\"https://coverage.example/ok\"); }",
+    "symbol": "main",
+    "fields": {
+      "name": {
+        "status": "known",
+        "value": "main"
+      },
+      "target": {
+        "status": "known",
+        "value": "src/index.ts"
+      }
+    }
+  },
+  {
+    "id": "entryPoint:src/index.ts:0:root_file:a3333a61ce37bf6c",
+    "category": "entryPoint",
+    "kind": "root_file",
+    "status": "known",
+    "location": {
+      "path": "src/index.ts",
+      "start": 0,
+      "end": 73
+    },
+    "evidence": "export function main(): void { fetch(\"https://coverage.example/ok\"); }",
+    "symbol": "src/index.ts",
+    "fields": {
+      "target": {
+        "status": "known",
+        "value": "src/index.ts"
+      }
+    }
+  }
+]

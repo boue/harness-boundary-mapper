@@ -1,0 +1,29 @@
+[
+  {
+    "id": "networkCall:src/agent.ts:331:fetch:a5f30ce4ea613297",
+    "category": "networkCall",
+    "kind": "fetch",
+    "status": "known",
+    "location": {
+      "path": "src/agent.ts",
+      "start": 331,
+      "end": 393
+    },
+    "evidence": "fetch(\"https://api.example.com/v1/search\", { method: \"POST\" })",
+    "symbol": "fetch",
+    "fields": {
+      "client": {
+        "status": "known",
+        "value": "fetch"
+      },
+      "method": {
+        "status": "known",
+        "value": "POST"
+      },
+      "url": {
+        "status": "known",
+        "value": "https://api.example.com/v1/search"
+      }
+    }
+  }
+]

@@ -1,0 +1,5 @@
+{
+  "name": "negative-agent",
+  "type": "module",
+  "main": "src/index.ts"
+}

@@ -1,0 +1,26 @@
+[
+  {
+    "id": "permissionCheck:src/boot.ts:523:checkPermission:157cc74263348ff9",
+    "category": "permissionCheck",
+    "kind": "checkPermission",
+    "status": "unknown",
+    "location": {
+      "path": "src/boot.ts",
+      "start": 523,
+      "end": 547
+    },
+    "evidence": "checkPermission(subject)",
+    "symbol": "checkPermission",
+    "fields": {
+      "check": {
+        "status": "known",
+        "value": "checkPermission"
+      },
+      "subject": {
+        "status": "unknown",
+        "value": null,
+        "reason": "dynamic_permission_subject"
+      }
+    }
+  }
+]

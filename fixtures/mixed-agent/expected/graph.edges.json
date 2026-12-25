@@ -1,0 +1,144 @@
+[
+  {
+    "id": "edge:call:node:function:src/boot.ts:boot:node:function:src/boot.ts:checkPermission:",
+    "kind": "call",
+    "from": "node:function:src/boot.ts:boot",
+    "to": "node:function:src/boot.ts:checkPermission",
+    "label": "call"
+  },
+  {
+    "id": "edge:call:node:function:src/boot.ts:boot:node:function:src/boot.ts:registerTool:",
+    "kind": "call",
+    "from": "node:function:src/boot.ts:boot",
+    "to": "node:function:src/boot.ts:registerTool",
+    "label": "call"
+  },
+  {
+    "id": "edge:call:node:module:src/index.ts:src/index.ts:node:function:src/index.ts:main:",
+    "kind": "call",
+    "from": "node:module:src/index.ts:src/index.ts",
+    "to": "node:function:src/index.ts:main",
+    "label": "call"
+  },
+  {
+    "id": "edge:call:node:module:src/index.ts:src/index.ts:node:module:src/boot.ts:src/boot.ts:import",
+    "kind": "call",
+    "from": "node:module:src/index.ts:src/index.ts",
+    "to": "node:module:src/boot.ts:src/boot.ts",
+    "label": "import"
+  },
+  {
+    "id": "edge:registers:node:module:src/boot.ts:src/boot.ts:node:tool:src/boot.ts:toolRegistration:src/boot.ts:233:registerTool:6ff9026623714ea6:",
+    "kind": "registers",
+    "from": "node:module:src/boot.ts:src/boot.ts",
+    "to": "node:tool:src/boot.ts:toolRegistration:src/boot.ts:233:registerTool:6ff9026623714ea6",
+    "label": "registers"
+  },
+  {
+    "id": "edge:resource-access:node:function:src/boot.ts:boot:node:network:src/boot.ts:networkCall:src/boot.ts:341:fetch:3fe44ac6f1c21284:fetch",
+    "kind": "resource-access",
+    "from": "node:function:src/boot.ts:boot",
+    "to": "node:network:src/boot.ts:networkCall:src/boot.ts:341:fetch:3fe44ac6f1c21284",
+    "label": "fetch"
+  },
+  {
+    "id": "edge:resource-access:node:function:src/boot.ts:boot:node:state:src/boot.ts:stateAccess:src/boot.ts:430:read:3b506c66bc55bc33:read",
+    "kind": "resource-access",
+    "from": "node:function:src/boot.ts:boot",
+    "to": "node:state:src/boot.ts:stateAccess:src/boot.ts:430:read:3b506c66bc55bc33",
+    "label": "read"
+  },
+  {
+    "id": "edge:start:node:entry:package.json:entryPoint:package.json:0:package_main:e8d53f1ef91531c9:node:module:src/index.ts:src/index.ts:",
+    "kind": "start",
+    "from": "node:entry:package.json:entryPoint:package.json:0:package_main:e8d53f1ef91531c9",
+    "to": "node:module:src/index.ts:src/index.ts",
+    "label": "start"
+  },
+  {
+    "id": "edge:start:node:entry:src/index.ts:entryPoint:src/index.ts:0:root_file:0c81a1fac6ad61d7:node:module:src/index.ts:src/index.ts:",
+    "kind": "start",
+    "from": "node:entry:src/index.ts:entryPoint:src/index.ts:0:root_file:0c81a1fac6ad61d7",
+    "to": "node:module:src/index.ts:src/index.ts",
+    "label": "start"
+  },
+  {
+    "id": "edge:start:node:entry:src/index.ts:entryPoint:src/index.ts:32:exported_startup:0de1ef436e186246:node:module:src/index.ts:src/index.ts:",
+    "kind": "start",
+    "from": "node:entry:src/index.ts:entryPoint:src/index.ts:32:exported_startup:0de1ef436e186246",
+    "to": "node:module:src/index.ts:src/index.ts",
+    "label": "start"
+  },
+  {
+    "id": "edge:unknown:node:module:src/boot.ts:src/boot.ts:node:unknown:src/boot.ts:unknown:coverage:src/boot.ts:558:unresolved_import:b5d351b0ce81e514:unresolved_import",
+    "kind": "unknown",
+    "from": "node:module:src/boot.ts:src/boot.ts",
+    "to": "node:unknown:src/boot.ts:unknown:coverage:src/boot.ts:558:unresolved_import:b5d351b0ce81e514",
+    "label": "unresolved_import",
+    "reason": "unresolved_import"
+  },
+  {
+    "id": "edge:unknown:node:module:src/boot.ts:src/boot.ts:node:unknown:src/boot.ts:unknown:coverage:src/boot.ts:594:dynamic_module_specifier:81e8e3e6d717f70b:dynamic_module_specifier",
+    "kind": "unknown",
+    "from": "node:module:src/boot.ts:src/boot.ts",
+    "to": "node:unknown:src/boot.ts:unknown:coverage:src/boot.ts:594:dynamic_module_specifier:81e8e3e6d717f70b",
+    "label": "dynamic_module_specifier",
+    "reason": "dynamic_module_specifier"
+  },
+  {
+    "id": "edge:unknown:node:module:src/boot.ts:src/boot.ts:node:unknown:src/boot.ts:unknown:coverage:src/boot.ts:614:unsupported_syntax:11d324b47a3370a8:unsupported_syntax",
+    "kind": "unknown",
+    "from": "node:module:src/boot.ts:src/boot.ts",
+    "to": "node:unknown:src/boot.ts:unknown:coverage:src/boot.ts:614:unsupported_syntax:11d324b47a3370a8",
+    "label": "unsupported_syntax",
+    "reason": "unsupported_syntax"
+  },
+  {
+    "id": "edge:unknown:node:module:src/boot.ts:src/boot.ts:node:unknown:src/boot.ts:unknown:networkCall:src/boot.ts:341:dynamic_url:85813c2538782d1a:dynamic_url",
+    "kind": "unknown",
+    "from": "node:module:src/boot.ts:src/boot.ts",
+    "to": "node:unknown:src/boot.ts:unknown:networkCall:src/boot.ts:341:dynamic_url:85813c2538782d1a",
+    "label": "dynamic_url",
+    "reason": "dynamic_url"
+  },
+  {
+    "id": "edge:unknown:node:module:src/boot.ts:src/boot.ts:node:unknown:src/boot.ts:unknown:permissionCheck:src/boot.ts:523:dynamic_permission_subject:08bb2c2487e03a53:dynamic_permission_subject",
+    "kind": "unknown",
+    "from": "node:module:src/boot.ts:src/boot.ts",
+    "to": "node:unknown:src/boot.ts:unknown:permissionCheck:src/boot.ts:523:dynamic_permission_subject:08bb2c2487e03a53",
+    "label": "dynamic_permission_subject",
+    "reason": "dynamic_permission_subject"
+  },
+  {
+    "id": "edge:unknown:node:module:src/boot.ts:src/boot.ts:node:unknown:src/boot.ts:unknown:stateAccess:src/boot.ts:430:dynamic_state_key:47dc51fec8e1a7aa:dynamic_state_key",
+    "kind": "unknown",
+    "from": "node:module:src/boot.ts:src/boot.ts",
+    "to": "node:unknown:src/boot.ts:unknown:stateAccess:src/boot.ts:430:dynamic_state_key:47dc51fec8e1a7aa",
+    "label": "dynamic_state_key",
+    "reason": "dynamic_state_key"
+  },
+  {
+    "id": "edge:unknown:node:module:src/boot.ts:src/boot.ts:node:unknown:src/boot.ts:unknown:toolRegistration:src/boot.ts:233:dynamic_tool_name:4651e5f3ac69b86a:dynamic_tool_name",
+    "kind": "unknown",
+    "from": "node:module:src/boot.ts:src/boot.ts",
+    "to": "node:unknown:src/boot.ts:unknown:toolRegistration:src/boot.ts:233:dynamic_tool_name:4651e5f3ac69b86a",
+    "label": "dynamic_tool_name",
+    "reason": "dynamic_tool_name"
+  },
+  {
+    "id": "edge:unknown:node:module:src/broken.ts:src/broken.ts:node:unknown:src/broken.ts:unknown:coverage:src/broken.ts:0:parse_diagnostic:aae62ad3157b60fa:parse_diagnostic",
+    "kind": "unknown",
+    "from": "node:module:src/broken.ts:src/broken.ts",
+    "to": "node:unknown:src/broken.ts:unknown:coverage:src/broken.ts:0:parse_diagnostic:aae62ad3157b60fa",
+    "label": "parse_diagnostic",
+    "reason": "parse_diagnostic"
+  },
+  {
+    "id": "edge:unknown:node:permission:src/boot.ts:permissionCheck:src/boot.ts:523:checkPermission:157cc74263348ff9:node:unknown:src/boot.ts:gate:permissionCheck:src/boot.ts:523:checkPermission:157cc74263348ff9:uncertain_relationship",
+    "kind": "unknown",
+    "from": "node:permission:src/boot.ts:permissionCheck:src/boot.ts:523:checkPermission:157cc74263348ff9",
+    "to": "node:unknown:src/boot.ts:gate:permissionCheck:src/boot.ts:523:checkPermission:157cc74263348ff9",
+    "label": "uncertain_relationship",
+    "reason": "uncertain_relationship"
+  }
+]

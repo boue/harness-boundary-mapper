@@ -1,0 +1,168 @@
+[
+  {
+    "id": "node:entry:package.json:entryPoint:package.json:0:package_bin:d404c66762bdaabd",
+    "kind": "entry",
+    "label": "src/cli.ts",
+    "status": "known",
+    "path": "package.json",
+    "findingId": "entryPoint:package.json:0:package_bin:d404c66762bdaabd"
+  },
+  {
+    "id": "node:entry:package.json:entryPoint:package.json:0:package_main:ba8d07f1ed121095",
+    "kind": "entry",
+    "label": "src/index.ts",
+    "status": "known",
+    "path": "package.json",
+    "findingId": "entryPoint:package.json:0:package_main:ba8d07f1ed121095"
+  },
+  {
+    "id": "node:entry:src/cli.ts:entryPoint:src/cli.ts:0:root_file:c20b36189a3e950d",
+    "kind": "entry",
+    "label": "src/cli.ts",
+    "status": "known",
+    "path": "src/cli.ts",
+    "findingId": "entryPoint:src/cli.ts:0:root_file:c20b36189a3e950d"
+  },
+  {
+    "id": "node:entry:src/cli.ts:entryPoint:src/cli.ts:37:cli_bootstrap:b65a089e00574eab",
+    "kind": "entry",
+    "label": "process.argv",
+    "status": "known",
+    "path": "src/cli.ts",
+    "findingId": "entryPoint:src/cli.ts:37:cli_bootstrap:b65a089e00574eab"
+  },
+  {
+    "id": "node:entry:src/index.ts:entryPoint:src/index.ts:0:root_file:92e13abaccafebc4",
+    "kind": "entry",
+    "label": "src/index.ts",
+    "status": "known",
+    "path": "src/index.ts",
+    "findingId": "entryPoint:src/index.ts:0:root_file:92e13abaccafebc4"
+  },
+  {
+    "id": "node:entry:src/index.ts:entryPoint:src/index.ts:121:http_listen:9d5b6e032a36a28d",
+    "kind": "entry",
+    "label": "createServer",
+    "status": "known",
+    "path": "src/index.ts",
+    "findingId": "entryPoint:src/index.ts:121:http_listen:9d5b6e032a36a28d"
+  },
+  {
+    "id": "node:entry:src/index.ts:entryPoint:src/index.ts:121:http_listen:edf3bed3c68fc85c",
+    "kind": "entry",
+    "label": "listen",
+    "status": "known",
+    "path": "src/index.ts",
+    "findingId": "entryPoint:src/index.ts:121:http_listen:edf3bed3c68fc85c"
+  },
+  {
+    "id": "node:entry:src/index.ts:entryPoint:src/index.ts:76:exported_startup:98348da81d0aeca2",
+    "kind": "entry",
+    "label": "main",
+    "status": "known",
+    "path": "src/index.ts",
+    "findingId": "entryPoint:src/index.ts:76:exported_startup:98348da81d0aeca2"
+  },
+  {
+    "id": "node:function:src/agent.ts:checkPermission",
+    "kind": "function",
+    "label": "src/agent.ts#checkPermission",
+    "status": "known",
+    "path": "src/agent.ts"
+  },
+  {
+    "id": "node:function:src/agent.ts:start",
+    "kind": "function",
+    "label": "src/agent.ts#start",
+    "status": "known",
+    "path": "src/agent.ts"
+  },
+  {
+    "id": "node:function:src/index.ts:main",
+    "kind": "function",
+    "label": "src/index.ts#main",
+    "status": "known",
+    "path": "src/index.ts"
+  },
+  {
+    "id": "node:function:src/tools.ts:registerTool",
+    "kind": "function",
+    "label": "src/tools.ts#registerTool",
+    "status": "known",
+    "path": "src/tools.ts"
+  },
+  {
+    "id": "node:function:src/tools.ts:searchHandler",
+    "kind": "function",
+    "label": "src/tools.ts#searchHandler",
+    "status": "known",
+    "path": "src/tools.ts"
+  },
+  {
+    "id": "node:module:src/agent.ts:src/agent.ts",
+    "kind": "module",
+    "label": "src/agent.ts",
+    "status": "known",
+    "path": "src/agent.ts"
+  },
+  {
+    "id": "node:module:src/cli.ts:src/cli.ts",
+    "kind": "module",
+    "label": "src/cli.ts",
+    "status": "known",
+    "path": "src/cli.ts"
+  },
+  {
+    "id": "node:module:src/index.ts:src/index.ts",
+    "kind": "module",
+    "label": "src/index.ts",
+    "status": "known",
+    "path": "src/index.ts"
+  },
+  {
+    "id": "node:module:src/tools.ts:src/tools.ts",
+    "kind": "module",
+    "label": "src/tools.ts",
+    "status": "known",
+    "path": "src/tools.ts"
+  },
+  {
+    "id": "node:network:src/agent.ts:networkCall:src/agent.ts:331:fetch:a5f30ce4ea613297",
+    "kind": "network",
+    "label": "https://api.example.com/v1/search",
+    "status": "known",
+    "path": "src/agent.ts",
+    "findingId": "networkCall:src/agent.ts:331:fetch:a5f30ce4ea613297"
+  },
+  {
+    "id": "node:permission:src/agent.ts:permissionCheck:src/agent.ts:212:checkPermission:798be09e9198510f",
+    "kind": "permission",
+    "label": "tools.search",
+    "status": "known",
+    "path": "src/agent.ts",
+    "findingId": "permissionCheck:src/agent.ts:212:checkPermission:798be09e9198510f"
+  },
+  {
+    "id": "node:repository:.:static-agent",
+    "kind": "repository",
+    "label": "static-agent",
+    "status": "known",
+    "path": "."
+  },
+  {
+    "id": "node:state:src/agent.ts:stateAccess:src/agent.ts:287:read:053b292dc56e1b34",
+    "kind": "state",
+    "label": "config.json",
+    "status": "known",
+    "path": "src/agent.ts",
+    "findingId": "stateAccess:src/agent.ts:287:read:053b292dc56e1b34"
+  },
+  {
+    "id": "node:tool:src/tools.ts:toolRegistration:src/tools.ts:160:registerTool:bde55312b5f31e2d",
+    "kind": "tool",
+    "label": "search",
+    "status": "known",
+    "path": "src/tools.ts",
+    "findingId": "toolRegistration:src/tools.ts:160:registerTool:bde55312b5f31e2d"
+  }
+]

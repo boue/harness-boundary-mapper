@@ -1,0 +1,30 @@
+[
+  {
+    "id": "toolRegistration:src/boot.ts:233:registerTool:6ff9026623714ea6",
+    "category": "toolRegistration",
+    "kind": "registerTool",
+    "status": "unknown",
+    "location": {
+      "path": "src/boot.ts",
+      "start": 233,
+      "end": 272
+    },
+    "evidence": "registerTool(toolName, () => undefined)",
+    "symbol": "anonymous",
+    "fields": {
+      "name": {
+        "status": "unknown",
+        "value": null,
+        "reason": "dynamic_tool_name"
+      },
+      "handler": {
+        "status": "known",
+        "value": "anonymous"
+      },
+      "site": {
+        "status": "known",
+        "value": "registerTool"
+      }
+    }
+  }
+]

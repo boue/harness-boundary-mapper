@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0.0",
+  "status": "complete",
+  "repository": {
+    "name": "static-agent",
+    "path": "."
+  },
+  "coverage": {
+    "roots": [
+      "src/cli.ts",
+      "src/index.ts"
+    ],
+    "analyzed": [
+      "src/agent.ts",
+      "src/cli.ts",
+      "src/index.ts",
+      "src/tools.ts"
+    ],
+    "excluded": [],
+    "unresolved": []
+  }
+}

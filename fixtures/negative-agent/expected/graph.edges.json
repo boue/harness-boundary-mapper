@@ -1,0 +1,30 @@
+[
+  {
+    "id": "edge:call:node:module:src/index.ts:src/index.ts:node:function:src/index.ts:helper:",
+    "kind": "call",
+    "from": "node:module:src/index.ts:src/index.ts",
+    "to": "node:function:src/index.ts:helper",
+    "label": "call"
+  },
+  {
+    "id": "edge:call:node:module:src/index.ts:src/index.ts:node:function:src/index.ts:login:",
+    "kind": "call",
+    "from": "node:module:src/index.ts:src/index.ts",
+    "to": "node:function:src/index.ts:login",
+    "label": "call"
+  },
+  {
+    "id": "edge:start:node:entry:package.json:entryPoint:package.json:0:package_main:e5f6f345a95b2b40:node:module:src/index.ts:src/index.ts:",
+    "kind": "start",
+    "from": "node:entry:package.json:entryPoint:package.json:0:package_main:e5f6f345a95b2b40",
+    "to": "node:module:src/index.ts:src/index.ts",
+    "label": "start"
+  },
+  {
+    "id": "edge:start:node:entry:src/index.ts:entryPoint:src/index.ts:0:root_file:c02702563ef62c07:node:module:src/index.ts:src/index.ts:",
+    "kind": "start",
+    "from": "node:entry:src/index.ts:entryPoint:src/index.ts:0:root_file:c02702563ef62c07",
+    "to": "node:module:src/index.ts:src/index.ts",
+    "label": "start"
+  }
+]

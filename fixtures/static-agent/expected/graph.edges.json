@@ -1,0 +1,135 @@
+[
+  {
+    "id": "edge:call:node:function:src/agent.ts:start:node:function:src/agent.ts:checkPermission:",
+    "kind": "call",
+    "from": "node:function:src/agent.ts:start",
+    "to": "node:function:src/agent.ts:checkPermission",
+    "label": "call"
+  },
+  {
+    "id": "edge:call:node:module:src/agent.ts:src/agent.ts:node:module:src/tools.ts:src/tools.ts:import",
+    "kind": "call",
+    "from": "node:module:src/agent.ts:src/agent.ts",
+    "to": "node:module:src/tools.ts:src/tools.ts",
+    "label": "import"
+  },
+  {
+    "id": "edge:call:node:module:src/cli.ts:src/cli.ts:node:module:src/index.ts:src/index.ts:import",
+    "kind": "call",
+    "from": "node:module:src/cli.ts:src/cli.ts",
+    "to": "node:module:src/index.ts:src/index.ts",
+    "label": "import"
+  },
+  {
+    "id": "edge:call:node:module:src/index.ts:src/index.ts:node:function:src/index.ts:main:",
+    "kind": "call",
+    "from": "node:module:src/index.ts:src/index.ts",
+    "to": "node:function:src/index.ts:main",
+    "label": "call"
+  },
+  {
+    "id": "edge:call:node:module:src/index.ts:src/index.ts:node:module:src/agent.ts:src/agent.ts:import",
+    "kind": "call",
+    "from": "node:module:src/index.ts:src/index.ts",
+    "to": "node:module:src/agent.ts:src/agent.ts",
+    "label": "import"
+  },
+  {
+    "id": "edge:call:node:module:src/tools.ts:src/tools.ts:node:function:src/tools.ts:registerTool:",
+    "kind": "call",
+    "from": "node:module:src/tools.ts:src/tools.ts",
+    "to": "node:function:src/tools.ts:registerTool",
+    "label": "call"
+  },
+  {
+    "id": "edge:permission-gating:node:permission:src/agent.ts:permissionCheck:src/agent.ts:212:checkPermission:798be09e9198510f:node:network:src/agent.ts:networkCall:src/agent.ts:331:fetch:a5f30ce4ea613297:",
+    "kind": "permission-gating",
+    "from": "node:permission:src/agent.ts:permissionCheck:src/agent.ts:212:checkPermission:798be09e9198510f",
+    "to": "node:network:src/agent.ts:networkCall:src/agent.ts:331:fetch:a5f30ce4ea613297",
+    "label": "permission-gating"
+  },
+  {
+    "id": "edge:permission-gating:node:permission:src/agent.ts:permissionCheck:src/agent.ts:212:checkPermission:798be09e9198510f:node:state:src/agent.ts:stateAccess:src/agent.ts:287:read:053b292dc56e1b34:",
+    "kind": "permission-gating",
+    "from": "node:permission:src/agent.ts:permissionCheck:src/agent.ts:212:checkPermission:798be09e9198510f",
+    "to": "node:state:src/agent.ts:stateAccess:src/agent.ts:287:read:053b292dc56e1b34",
+    "label": "permission-gating"
+  },
+  {
+    "id": "edge:registers:node:module:src/tools.ts:src/tools.ts:node:tool:src/tools.ts:toolRegistration:src/tools.ts:160:registerTool:bde55312b5f31e2d:",
+    "kind": "registers",
+    "from": "node:module:src/tools.ts:src/tools.ts",
+    "to": "node:tool:src/tools.ts:toolRegistration:src/tools.ts:160:registerTool:bde55312b5f31e2d",
+    "label": "registers"
+  },
+  {
+    "id": "edge:resource-access:node:function:src/agent.ts:start:node:network:src/agent.ts:networkCall:src/agent.ts:331:fetch:a5f30ce4ea613297:fetch",
+    "kind": "resource-access",
+    "from": "node:function:src/agent.ts:start",
+    "to": "node:network:src/agent.ts:networkCall:src/agent.ts:331:fetch:a5f30ce4ea613297",
+    "label": "fetch"
+  },
+  {
+    "id": "edge:resource-access:node:function:src/agent.ts:start:node:state:src/agent.ts:stateAccess:src/agent.ts:287:read:053b292dc56e1b34:read",
+    "kind": "resource-access",
+    "from": "node:function:src/agent.ts:start",
+    "to": "node:state:src/agent.ts:stateAccess:src/agent.ts:287:read:053b292dc56e1b34",
+    "label": "read"
+  },
+  {
+    "id": "edge:start:node:entry:package.json:entryPoint:package.json:0:package_bin:d404c66762bdaabd:node:module:src/cli.ts:src/cli.ts:",
+    "kind": "start",
+    "from": "node:entry:package.json:entryPoint:package.json:0:package_bin:d404c66762bdaabd",
+    "to": "node:module:src/cli.ts:src/cli.ts",
+    "label": "start"
+  },
+  {
+    "id": "edge:start:node:entry:package.json:entryPoint:package.json:0:package_main:ba8d07f1ed121095:node:module:src/index.ts:src/index.ts:",
+    "kind": "start",
+    "from": "node:entry:package.json:entryPoint:package.json:0:package_main:ba8d07f1ed121095",
+    "to": "node:module:src/index.ts:src/index.ts",
+    "label": "start"
+  },
+  {
+    "id": "edge:start:node:entry:src/cli.ts:entryPoint:src/cli.ts:0:root_file:c20b36189a3e950d:node:module:src/cli.ts:src/cli.ts:",
+    "kind": "start",
+    "from": "node:entry:src/cli.ts:entryPoint:src/cli.ts:0:root_file:c20b36189a3e950d",
+    "to": "node:module:src/cli.ts:src/cli.ts",
+    "label": "start"
+  },
+  {
+    "id": "edge:start:node:entry:src/cli.ts:entryPoint:src/cli.ts:37:cli_bootstrap:b65a089e00574eab:node:module:src/cli.ts:src/cli.ts:",
+    "kind": "start",
+    "from": "node:entry:src/cli.ts:entryPoint:src/cli.ts:37:cli_bootstrap:b65a089e00574eab",
+    "to": "node:module:src/cli.ts:src/cli.ts",
+    "label": "start"
+  },
+  {
+    "id": "edge:start:node:entry:src/index.ts:entryPoint:src/index.ts:0:root_file:92e13abaccafebc4:node:module:src/index.ts:src/index.ts:",
+    "kind": "start",
+    "from": "node:entry:src/index.ts:entryPoint:src/index.ts:0:root_file:92e13abaccafebc4",
+    "to": "node:module:src/index.ts:src/index.ts",
+    "label": "start"
+  },
+  {
+    "id": "edge:start:node:entry:src/index.ts:entryPoint:src/index.ts:121:http_listen:9d5b6e032a36a28d:node:module:src/index.ts:src/index.ts:",
+    "kind": "start",
+    "from": "node:entry:src/index.ts:entryPoint:src/index.ts:121:http_listen:9d5b6e032a36a28d",
+    "to": "node:module:src/index.ts:src/index.ts",
+    "label": "start"
+  },
+  {
+    "id": "edge:start:node:entry:src/index.ts:entryPoint:src/index.ts:121:http_listen:edf3bed3c68fc85c:node:module:src/index.ts:src/index.ts:",
+    "kind": "start",
+    "from": "node:entry:src/index.ts:entryPoint:src/index.ts:121:http_listen:edf3bed3c68fc85c",
+    "to": "node:module:src/index.ts:src/index.ts",
+    "label": "start"
+  },
+  {
+    "id": "edge:start:node:entry:src/index.ts:entryPoint:src/index.ts:76:exported_startup:98348da81d0aeca2:node:module:src/index.ts:src/index.ts:",
+    "kind": "start",
+    "from": "node:entry:src/index.ts:entryPoint:src/index.ts:76:exported_startup:98348da81d0aeca2",
+    "to": "node:module:src/index.ts:src/index.ts",
+    "label": "start"
+  }
+]

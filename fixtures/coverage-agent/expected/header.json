@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0.0",
+  "status": "incomplete",
+  "repository": {
+    "name": "coverage-agent",
+    "path": "."
+  },
+  "coverage": {
+    "roots": [
+      "src/index.ts"
+    ],
+    "analyzed": [
+      "src/index.ts"
+    ],
+    "excluded": [
+      {
+        "path": "node_modules",
+        "reason": "excluded_directory_or_declaration"
+      }
+    ],
+    "unresolved": []
+  }
+}

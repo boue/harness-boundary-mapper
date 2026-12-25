@@ -1,0 +1,44 @@
+[
+  {
+    "id": "entryPoint:package.json:0:package_main:e5f6f345a95b2b40",
+    "category": "entryPoint",
+    "kind": "package_main",
+    "status": "known",
+    "location": {
+      "path": "package.json",
+      "start": 0,
+      "end": 77
+    },
+    "evidence": "package_main:src/index.ts",
+    "symbol": "src/index.ts",
+    "fields": {
+      "target": {
+        "status": "known",
+        "value": "src/index.ts"
+      },
+      "declared": {
+        "status": "known",
+        "value": "src/index.ts"
+      }
+    }
+  },
+  {
+    "id": "entryPoint:src/index.ts:0:root_file:c02702563ef62c07",
+    "category": "entryPoint",
+    "kind": "root_file",
+    "status": "known",
+    "location": {
+      "path": "src/index.ts",
+      "start": 0,
+      "end": 353
+    },
+    "evidence": "export function helper(): string { return \"unused exported helper\"; } export function login(user: string): string { return user; } const payload = JSON.parse(\"{\\\"ok\\\":true}\"); const constructed = \"ht\u2026",
+    "symbol": "src/index.ts",
+    "fields": {
+      "target": {
+        "status": "known",
+        "value": "src/index.ts"
+      }
+    }
+  }
+]

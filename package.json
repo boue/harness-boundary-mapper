@@ -1,0 +1,51 @@
+{
+  "name": "harness-boundary-mapper",
+  "version": "1.0.0",
+  "description": "Read-only static analyzer that inventories agent harness boundaries in one TypeScript repository.",
+  "license": "UNLICENSED",
+  "author": "Germain Boue",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/boue/harness-boundary-mapper.git"
+  },
+  "homepage": "https://github.com/boue/harness-boundary-mapper#readme",
+  "bugs": "https://github.com/boue/harness-boundary-mapper/issues",
+  "type": "module",
+  "bin": {
+    "harness-boundary-mapper": "./dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./schema/inventory.schema.json": "./schema/inventory.schema.json"
+  },
+  "files": [
+    "dist",
+    "schema",
+    "README.md",
+    "COVERAGE.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "prepare": "npm run build",
+    "analyze": "tsx src/cli.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:package": "node scripts/smoke-package.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "ajv": "^8.17.1",
+    "ts-morph": "^25.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.5",
+    "tsx": "^4.21.0",
+    "typescript": "^5.4.5",
+    "vitest": "^2.1.9"
+  }
+}

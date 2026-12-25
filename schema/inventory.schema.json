@@ -1,0 +1,269 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://raw.githubusercontent.com/boue/harness-boundary-mapper/main/schema/inventory.schema.json",
+  "title": "HarnessBoundaryInventory",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "status",
+    "repository",
+    "coverage",
+    "entryPoints",
+    "toolRegistrations",
+    "stateAccesses",
+    "networkCalls",
+    "permissionChecks",
+    "unknowns",
+    "diagnostics",
+    "graph"
+  ],
+  "properties": {
+    "schemaVersion": { "type": "string", "const": "1.0.0" },
+    "status": { "type": "string", "enum": ["complete", "incomplete"] },
+    "repository": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "path"],
+      "properties": {
+        "name": { "type": "string" },
+        "path": { "type": "string", "const": "." }
+      }
+    },
+    "coverage": { "$ref": "#/definitions/coverage" },
+    "entryPoints": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/finding" }
+    },
+    "toolRegistrations": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/finding" }
+    },
+    "stateAccesses": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/finding" }
+    },
+    "networkCalls": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/finding" }
+    },
+    "permissionChecks": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/finding" }
+    },
+    "unknowns": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/unknownFinding" }
+    },
+    "diagnostics": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/diagnostic" }
+    },
+    "graph": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["nodes", "edges"],
+      "properties": {
+        "nodes": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/graphNode" }
+        },
+        "edges": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/graphEdge" }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "resolutionStatus": { "type": "string", "enum": ["known", "unknown"] },
+    "unknownReason": {
+      "type": "string",
+      "enum": [
+        "dynamic_module_specifier",
+        "unresolved_import",
+        "missing_type_information",
+        "unsupported_syntax",
+        "parse_diagnostic",
+        "extractor_failure",
+        "dynamic_callee",
+        "dynamic_url",
+        "dynamic_method",
+        "dynamic_state_key",
+        "dynamic_tool_name",
+        "dynamic_entry_target",
+        "dynamic_permission_subject",
+        "unrecognized_pattern",
+        "uncertain_relationship",
+        "conflicting_evidence",
+        "file_unreadable",
+        "coverage_skipped"
+      ]
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "entryPoint",
+        "toolRegistration",
+        "stateAccess",
+        "networkCall",
+        "permissionCheck",
+        "coverage",
+        "graph"
+      ]
+    },
+    "sourceLocation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "start", "end"],
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "start": { "type": "integer", "minimum": 0 },
+        "end": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "resolvedField": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": { "$ref": "#/definitions/resolutionStatus" },
+        "value": { "type": ["string", "null"] },
+        "reason": { "$ref": "#/definitions/unknownReason" }
+      }
+    },
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "category",
+        "kind",
+        "status",
+        "location",
+        "evidence",
+        "fields"
+      ],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "category": { "$ref": "#/definitions/category" },
+        "kind": { "type": "string", "minLength": 1 },
+        "status": { "$ref": "#/definitions/resolutionStatus" },
+        "location": { "$ref": "#/definitions/sourceLocation" },
+        "evidence": { "type": "string" },
+        "symbol": { "type": ["string", "null"] },
+        "fields": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/definitions/resolvedField" }
+        }
+      }
+    },
+    "unknownFinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "reason", "category", "location", "evidence"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "reason": { "$ref": "#/definitions/unknownReason" },
+        "category": { "$ref": "#/definitions/category" },
+        "location": { "$ref": "#/definitions/sourceLocation" },
+        "evidence": { "type": "string" },
+        "relatedFindingId": { "type": ["string", "null"] }
+      }
+    },
+    "diagnostic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "code", "message"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "code": { "type": "string", "minLength": 1 },
+        "message": { "type": "string" },
+        "path": { "type": ["string", "null"] },
+        "reason": { "$ref": "#/definitions/unknownReason" }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["roots", "analyzed", "excluded", "unresolved"],
+      "properties": {
+        "roots": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "analyzed": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "excluded": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/coverageRecord" }
+        },
+        "unresolved": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/coverageRecord" }
+        }
+      }
+    },
+    "coverageRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "reason"],
+      "properties": {
+        "path": { "type": "string" },
+        "reason": { "type": "string" }
+      }
+    },
+    "graphNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "label", "status"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "repository",
+            "module",
+            "function",
+            "entry",
+            "tool",
+            "state",
+            "network",
+            "permission",
+            "unknown"
+          ]
+        },
+        "label": { "type": "string" },
+        "status": { "$ref": "#/definitions/resolutionStatus" },
+        "path": { "type": ["string", "null"] },
+        "findingId": { "type": ["string", "null"] },
+        "reason": { "$ref": "#/definitions/unknownReason" }
+      }
+    },
+    "graphEdge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "from", "to"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "start",
+            "registers",
+            "call",
+            "resource-access",
+            "permission-gating",
+            "unknown"
+          ]
+        },
+        "from": { "type": "string", "minLength": 1 },
+        "to": { "type": "string", "minLength": 1 },
+        "label": { "type": ["string", "null"] },
+        "reason": { "$ref": "#/definitions/unknownReason" }
+      }
+    }
+  }
+}

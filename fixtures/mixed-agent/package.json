@@ -1,0 +1,5 @@
+{
+  "name": "mixed-agent",
+  "type": "module",
+  "main": "src/index.ts"
+}

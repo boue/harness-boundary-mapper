@@ -1,0 +1,109 @@
+# Coverage, limitations, and unknown semantics
+
+Copyright (c) 2026 Germain Boue
+
+Harness Boundary Mapper uses a closed recognition matrix. Only the patterns below produce positive findings. Unrecognized frameworks are `unknown` when the analyzer can see an unresolved construct, and otherwise simply absent from the inventory. **Absence of a finding is not proof of absence outside this matrix.**
+
+## Source-file coverage
+
+### Roots
+
+- `package.json` `main`, `module`, `bin`, `exports`, and `scripts` entries that resolve to TypeScript or JavaScript source
+- `tsconfig.json` `files` roots and the project include set
+- Explicit CLI `--root` files or directories
+- Conventional files only when they exist: `src/index.ts`, `src/main.ts`, `src/cli.ts` and the matching `.js` names
+
+### Traversal
+
+Analysis starts from those roots and follows static `import`, `export … from`, `require()`, and `import()` whose specifier is a string literal that resolves inside the repository. Every `.ts`, `.tsx`, `.mts`, `.cts`, `.js`, `.jsx`, `.mjs`, and `.cjs` file reached this way is included, plus every file matched by the TypeScript project include set.
+
+A dynamic `import()` or `require()` with a non-literal specifier does not expand coverage. The inventory records a coverage diagnostic and an unknown finding with reason `dynamic_module_specifier`.
+
+### Exclusions
+
+- `node_modules`, `.git`, `dist`, `build`, `out`, `coverage`
+- Generated declaration files
+- Files outside the repository root after path normalization
+- Binary and non-source assets
+
+Every skipped, unreadable, or unresolvable file that could hide a boundary produces a coverage diagnostic. Coverage is part of the inventory.
+
+## Partial analysis
+
+The run aborts only when the target cannot be opened or the output contract cannot be written. Parse errors, unresolved imports, unsupported syntax, and extractor failures continue and mark the inventory `incomplete`.
+
+## Supported-pattern matrix
+
+### Entry points
+
+Supported: package `bin` / `main` / `module` / `exports` targets; exported `main` / `cli` / `start`; `process.argv` CLI bootstrap in a root file; HTTP `createServer` or `listen` in a root file; explicit `--root` entries.
+
+Negative examples: test files, story files, unused exported helpers, type-only exports.
+
+### Tool registrations
+
+Supported: object or array literals passed to `registerTool`, `addTool`, or `tools: [...]` whose elements have a static `name` and a handler identifier or function; MCP-style `.tool("name", …)` with a literal name.
+
+Negative examples: generic plugin maps with no tool-shaped fields; comments or docs mentioning tools. Dynamic `registerTool(name, …)` records the site and marks the name `unknown` with reason `dynamic_tool_name`.
+
+### State access
+
+Supported: `fs` read/write/append with a path argument; `localStorage` / `sessionStorage` get/set; `get` / `set` / `put` / `delete` on identifiers named as stores, caches, or databases when the callee is a static property access.
+
+Negative examples: pure in-memory variables; logging; `JSON.parse` of a local string; ORM model class declarations with no call.
+
+A known store with a computed key records the store and marks the key `unknown` with reason `dynamic_state_key`.
+
+### Network calls
+
+Supported: `fetch`, `axios`, `got`, `http.request`, `https.request`, and `undici` request calls. Method and URL are preserved independently when either is static.
+
+Negative examples: URL construction with no request; type-only imports of HTTP clients; comments containing URLs.
+
+A static method with a constructed URL records the method and marks the URL `unknown` with reason `dynamic_url`.
+
+### Permission checks
+
+Supported: `authorize`, `checkPermission`, `requirePermission`, `can`, `assertPermission`; comparisons against role or permission literals that gate a following call; middleware registration whose name is an authorization middleware identifier.
+
+Negative examples: authentication-only login; feature flags unrelated to permission; generic `if` statements with no permission symbol.
+
+## Unknown reason codes
+
+- `dynamic_module_specifier`
+- `unresolved_import`
+- `missing_type_information`
+- `unsupported_syntax`
+- `parse_diagnostic`
+- `extractor_failure`
+- `dynamic_callee`
+- `dynamic_url`
+- `dynamic_method`
+- `dynamic_state_key`
+- `dynamic_tool_name`
+- `dynamic_entry_target`
+- `dynamic_permission_subject`
+- `unrecognized_pattern`
+- `uncertain_relationship`
+- `conflicting_evidence`
+- `file_unreadable`
+- `coverage_skipped`
+
+## Graph evidence rules
+
+Category extractors emit findings only. The graph builder adds an edge only when an evidence rule matches.
+
+- **start**: a root entry whose resolved module is a covered source file
+- **call**: a static call or static import to a resolved function or module
+- **registers**: a tool registration in a covered file
+- **resource-access**: a state or network finding whose enclosing function or file is known
+- **permission-gating**: a permission check and a later resource or tool finding in the same function, with the check span ending before the gated span
+- **unknown**: an unresolved relationship; the missing endpoint is not guessed
+
+## Identity and ordering
+
+Paths are repository-relative POSIX paths. Finding ids are derived from category, path, span, kind, and evidence. Two runs on the same repository emit identical JSON and DOT.
+
+## Package boundary
+
+The analyzer is an independent development-time package. Consuming repositories own invocation and report retention; this package owns the recognition matrix, inventory schema, and analyzer fixtures. It has no dependency on a consuming application's runtime or framework.

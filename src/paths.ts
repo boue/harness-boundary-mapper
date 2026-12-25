@@ -14,6 +14,8 @@ const SOURCE_EXTENSIONS = new Set([
 const EXCLUDED_DIR_NAMES = new Set([
   "node_modules",
   ".git",
+  ".worktrees",
+  ".next",
   "dist",
   "build",
   "out",

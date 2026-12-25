@@ -1,6 +1,6 @@
 {
   "name": "harness-boundary-mapper",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Read-only static analyzer that inventories agent harness boundaries in one TypeScript repository.",
   "license": "UNLICENSED",
   "author": "Germain Boue",

@@ -158,6 +158,45 @@ describe("Harness Boundary Mapper", () => {
     expect(inventory.networkCalls.some((finding) => finding.fields.url?.value === "https://hidden.example/should-not-appear")).toBe(false);
   });
 
+  it("excludes worktrees and Next.js output even when imported or explicitly rooted", () => {
+    const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "hbm-exclusions-"));
+    try {
+      fs.cpSync(fixturePath("coverage-agent"), tempRoot, { recursive: true });
+      const hiddenFiles = [
+        ".worktrees/copy/hidden.ts",
+        ".next/server/hidden.ts",
+        "src/nested/.worktrees/copy/hidden.ts",
+        "src/nested/.next/server/hidden.ts",
+      ];
+      for (const [index, relative] of hiddenFiles.entries()) {
+        const absolute = path.join(tempRoot, relative);
+        fs.mkdirSync(path.dirname(absolute), { recursive: true });
+        fs.writeFileSync(absolute, `fetch("https://hidden.example/${index}");\n`);
+      }
+      fs.appendFileSync(
+        path.join(tempRoot, "src/index.ts"),
+        '\nimport "../.worktrees/copy/hidden";\nimport "../.next/server/hidden";\nimport "./nested/.worktrees/copy/hidden";\nimport "./nested/.next/server/hidden";\n',
+      );
+      const { inventory } = analyzeRepository({
+        targetPath: tempRoot,
+        outputDir: makeTempDir("hbm-exclusions-out-"),
+        roots: hiddenFiles.slice(0, 2),
+      });
+      expect(
+        inventory.coverage.analyzed.some((file) => {
+          const segments = file.split("/");
+          return segments.includes(".worktrees") || segments.includes(".next");
+        }),
+      ).toBe(false);
+      expect(inventory.networkCalls.some((finding) => finding.fields.url?.value?.includes("hidden.example"))).toBe(false);
+      for (const directory of [".worktrees", ".next", "src/nested/.worktrees", "src/nested/.next"]) {
+        expect(inventory.coverage.excluded.some((item) => item.path === directory)).toBe(true);
+      }
+    } finally {
+      fs.rmSync(tempRoot, { recursive: true, force: true });
+    }
+  });
+
   it("does not treat matrix negative examples as positive findings", () => {
     const { inventory } = analyzeFixture("negative-agent");
     expect(inventory.entryPoints.some((finding) => finding.location.path.endsWith(".test.ts"))).toBe(false);

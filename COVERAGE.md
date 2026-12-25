@@ -21,7 +21,7 @@ A dynamic `import()` or `require()` with a non-literal specifier does not expand
 
 ### Exclusions
 
-- `node_modules`, `.git`, `dist`, `build`, `out`, `coverage`
+- `node_modules`, `.git`, `.worktrees`, `.next`, `dist`, `build`, `out`, `coverage`
 - Generated declaration files
 - Files outside the repository root after path normalization
 - Binary and non-source assets

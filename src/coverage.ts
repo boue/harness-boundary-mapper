@@ -203,6 +203,7 @@ export function collectCoverage(loaded: LoadedProject, extraRoots: string[] = []
     const current = queue.shift();
     if (!current || visited.has(current)) continue;
     visited.add(current);
+    if (isExcludedPath(repoRoot, resolveInsideRepo(repoRoot, current))) continue;
     const sourceFile = analyzed.get(current) ?? project.getSourceFile(resolveInsideRepo(repoRoot, current));
     if (!sourceFile) {
       unresolved.push({ path: current, reason: "unresolved_root" });
@@ -215,7 +216,9 @@ export function collectCoverage(loaded: LoadedProject, extraRoots: string[] = []
       if (!item.specifier.startsWith(".") && !item.specifier.startsWith("/")) continue;
       const resolved = resolveSpecifier(current, item.specifier, repoRoot);
       if (!resolved || visited.has(resolved) || queue.includes(resolved)) continue;
-      const resolvedFile = analyzed.get(resolved) ?? project.addSourceFileAtPathIfExists(resolveInsideRepo(repoRoot, resolved));
+      const absolute = resolveInsideRepo(repoRoot, resolved);
+      if (isExcludedPath(repoRoot, absolute)) continue;
+      const resolvedFile = analyzed.get(resolved) ?? project.addSourceFileAtPathIfExists(absolute);
       if (resolvedFile) analyzed.set(resolved, resolvedFile);
       queue.push(resolved);
     }

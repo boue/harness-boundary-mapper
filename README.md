@@ -65,6 +65,19 @@ hbm diff \
 
 The diff matches semantic capabilities across formatting and file moves. It distinguishes tool-exposure changes from effects that only exist elsewhere in the repository. JSON is the automation contract; Markdown is a review rendering.
 
+When both directories already exist, one command analyzes them and writes the diff:
+
+```bash
+hbm compare \
+  --base-dir /tmp/repo-base \
+  --head-dir /tmp/repo-head \
+  --out /tmp/hbm-compare \
+  --no-svg \
+  --format markdown
+```
+
+`compare` writes `base/inventory.json`, `head/inventory.json`, `capability-diff.json`, `capability-diff.md` when markdown is requested, and `compare.json` last. A directory without `compare.json` is not a finished comparison.
+
 ## Agent skill
 
 The included [Harness Boundary Mapper skill](skills/harness-boundary-mapper/SKILL.md) guides a coding agent through a capability review. It triggers on tool-registration, handler, permission, state, network, and process changes. The agent runs a checkout of this repository, or an `hbm` command already installed at the pinned version. It leaves the project under review unchanged, reads the inventory and the diff, and writes a summary a person can check.
@@ -259,14 +272,14 @@ Read [COVERAGE.md](COVERAGE.md) for roots, traversal, exclusions, the closed pat
 
 | Scope | Flag | Effect |
 | --- | --- | --- |
-| Analyze | `--no-svg` | Write JSON and DOT without invoking Graphviz or emitting a renderer diagnostic |
-| Analyze and diff | `--allow-incomplete` | Return `0` for an incomplete analysis or comparison; the artifact retains `status: "incomplete"` |
-| Diff | `--fail-on-change` | Return `1` when the diff contains semantic changes, including an incomplete comparison with changes |
-| Diff | `--policy <file>` | Return `1` when a policy rule matches a capability change |
+| Analyze and compare | `--no-svg` | Write JSON and DOT without invoking Graphviz or emitting a renderer diagnostic |
+| Analyze, diff, and compare | `--allow-incomplete` | Return `0` for an incomplete analysis or comparison; the artifact retains `status: "incomplete"` |
+| Diff and compare | `--fail-on-change` | Return `1` when the diff contains semantic changes, including an incomplete comparison with changes |
+| Diff and compare | `--policy <file>` | Return `1` when a policy rule matches a capability change |
 | Global | `--help`, `-h` | Print command usage and exit `0` |
 | Global | `--version`, `-v` | Print the producer version and exit `0` |
 
-Analyze options also include repeated `--root <path>` flags for additional entry files or directories. Diff options include `--format json|markdown` and `--out <file>`; without `--out`, the diff is written to standard output.
+Analyze and compare accept repeated `--root <path>` flags. Compare applies that list to both directories. Diff options include `--format json|markdown` and `--out <file>`; without `--out`, the diff is written to standard output. Compare `--out` is a directory, and `--format markdown` also writes `capability-diff.md` inside it.
 
 ### Exit codes
 
@@ -278,6 +291,7 @@ Analyze options also include repeated `--root <path>` flags for additional entry
 | Diff | `1` | Invalid inputs, policy violations, or semantic changes with `--fail-on-change` |
 | Diff | `2` | Incomplete or indeterminate comparison without `--allow-incomplete` and without a `--fail-on-change` failure |
 | Diff | `0` | Complete comparison, or an allowed incomplete comparison without a `--fail-on-change` failure |
+| Compare | `0`, `1`, `2` | Same meanings as diff. Exit `1` also covers nested directories, an output directory inside either tree, and an aborted analysis |
 
 ### Open-source validation
 

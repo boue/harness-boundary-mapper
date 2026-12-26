@@ -88,18 +88,40 @@ try {
     throw new Error("Packed hbm diff alias produced an invalid comparison");
   }
 
+  const compareDir = path.join(tempRoot, "compare");
+  const compared = run(hbmExecutable, [
+    "compare",
+    "--base-dir",
+    path.join(packageRoot, "fixtures", "static-agent"),
+    "--head-dir",
+    path.join(packageRoot, "fixtures", "static-agent"),
+    "--out",
+    compareDir,
+    "--no-svg",
+    "--policy",
+    policyPath,
+  ], { cwd: consumerDir, env: { ...process.env, HARNESS_BOUNDARY_RENDERER: "absent" } });
+  if (compared.stdout.trim() !== "complete") {
+    throw new Error(`Unexpected compare output: ${compared.stdout}`);
+  }
+  const compareManifest = JSON.parse(fs.readFileSync(path.join(compareDir, "compare.json"), "utf8"));
+  const compareDiff = JSON.parse(fs.readFileSync(path.join(compareDir, "capability-diff.json"), "utf8"));
+  if (compareManifest.status !== "complete" || compareDiff.changes.length !== 0 || compareDiff.policy?.status !== "passed") {
+    throw new Error("Packed hbm compare produced an invalid session");
+  }
+
   run(
     process.execPath,
     [
       "--input-type=module",
       "-e",
       `import { createRequire } from "node:module";
-import { analyzeRepository, diffInventories, SCHEMA_VERSION } from "@boue/harness-boundary-mapper";
+import { analyzeRepository, compareRepositories, diffInventories, SCHEMA_VERSION } from "@boue/harness-boundary-mapper";
 const require = createRequire(process.cwd() + "/package.json");
 const schema = require("@boue/harness-boundary-mapper/schema/inventory.schema.json");
 const diffSchema = require("@boue/harness-boundary-mapper/schema/capability-diff.schema.json");
 const policySchema = require("@boue/harness-boundary-mapper/schema/policy.schema.json");
-if (typeof analyzeRepository !== "function" || typeof diffInventories !== "function" || SCHEMA_VERSION !== "2.0.0" || !schema.$id.includes("boue/harness-boundary-mapper") || !diffSchema.$id.includes("boue/harness-boundary-mapper") || !policySchema.$id.includes("boue/harness-boundary-mapper")) {
+if (typeof analyzeRepository !== "function" || typeof compareRepositories !== "function" || typeof diffInventories !== "function" || SCHEMA_VERSION !== "2.0.0" || !schema.$id.includes("boue/harness-boundary-mapper") || !diffSchema.$id.includes("boue/harness-boundary-mapper") || !policySchema.$id.includes("boue/harness-boundary-mapper")) {
   throw new Error("Package exports failed smoke verification");
 }`,
     ],

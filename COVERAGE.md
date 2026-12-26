@@ -127,7 +127,7 @@ Category extractors emit findings only. The graph builder adds an edge only when
 
 ## Semantic capability diff
 
-`hbm diff --base <inventory.json> --head <inventory.json>` compares validated `2.0.0` inventories with matching recognition versions. Occurrence IDs remain source evidence; semantic keys instead use the public tool, effect category, operation, conservatively normalized target, and relevant process or store fields.
+`hbm compare --base-dir <repo> --head-dir <repo> --out <dir>` analyzes both directories in one process, then compares the inventories. `hbm diff --base <inventory.json> --head <inventory.json>` compares validated `2.0.0` inventories with matching recognition versions. Occurrence IDs remain source evidence; semantic keys instead use the public tool, effect category, operation, conservatively normalized target, and relevant process or store fields.
 
 Tool-exposure changes are distinct from repository-effect changes. Exact semantic matches tolerate source movement and duplicate occurrences. Unique target replacements are `changed`, known-to-dynamic or dynamic-to-known transitions are `resolution-changed`, and ambiguous or unsupported pairings remain separate additions/removals. Unpaired disappearances under incomplete head coverage are `indeterminate`.
 

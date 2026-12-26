@@ -1,4 +1,6 @@
 export { analyzeRepository } from "./analyze.js";
+export { compareRepositories } from "./compare.js";
+export type { CompareManifest, CompareOptions, CompareResult } from "./compare.js";
 export { emitDot } from "./graph.js";
 export { assertValidCapabilityDiff, DIFF_SCHEMA_VERSION, IDENTITY_VERSION, diffInventories, renderCapabilityDiff } from "./diff.js";
 export type { CapabilityDelta, CapabilityDiff, SemanticEffect } from "./diff.js";

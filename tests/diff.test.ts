@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { analyzeRepository, diffInventories, renderCapabilityDiff } from "../src/index.ts";
+import { runCli } from "../src/cli.ts";
 import { analyzeFixture, fixturePath, makeTempDir } from "./helpers.ts";
 
 function analyzeCustomerCopy(mutate: (directory: string) => void) {
@@ -78,6 +79,20 @@ describe("capability diff", () => {
     const changes = diff.changes.filter((change) => change.change === "resolution-changed");
     expect(changes).toHaveLength(2);
     expect(changes.some((change) => change.kind === "tool-exposure" && change.head?.effect.target.value === "https://customer-ops.example.com/hooks/refunds")).toBe(true);
+  });
+
+  it("writes a Markdown diff and returns the incomplete comparison exit code", () => {
+    const { jsonPath } = analyzeFixture("customer-ops-agent");
+    const output = path.join(makeTempDir("hbm-diff-cli-"), "diff.md");
+    expect(runCli(["diff", "--base", jsonPath, "--head", jsonPath, "--format", "markdown", "--out", output])).toBe(2);
+    expect(fs.readFileSync(output, "utf8")).toContain("No semantic capability changes.");
+  });
+
+  it("returns zero for a complete diff even when invoked through the CLI", () => {
+    const { jsonPath } = analyzeFixture("static-agent");
+    const output = path.join(makeTempDir("hbm-diff-cli-complete-"), "diff.json");
+    expect(runCli(["diff", "--base", jsonPath, "--head", jsonPath, "--out", output])).toBe(0);
+    expect(JSON.parse(fs.readFileSync(output, "utf8")).status).toBe("complete");
   });
 
   it("rejects inventories produced by incompatible recognizers", () => {

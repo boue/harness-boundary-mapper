@@ -12,7 +12,8 @@
   "bugs": "https://github.com/boue/harness-boundary-mapper/issues",
   "type": "module",
   "bin": {
-    "harness-boundary-mapper": "./dist/cli.js"
+    "harness-boundary-mapper": "./dist/cli.js",
+    "hbm": "./dist/cli.js"
   },
   "exports": {
     ".": {

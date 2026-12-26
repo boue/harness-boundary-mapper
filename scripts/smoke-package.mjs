@@ -64,6 +64,20 @@ try {
     throw new Error("Packed CLI did not emit graph.dot");
   }
 
+  const hbmExecutable = path.join(
+    consumerDir,
+    "node_modules",
+    ".bin",
+    process.platform === "win32" ? "hbm.cmd" : "hbm",
+  );
+  const diffPath = path.join(tempRoot, "capability-diff.json");
+  run(hbmExecutable, ["diff", "--base", path.join(outputDir, "inventory.json"), "--head", path.join(outputDir, "inventory.json"), "--out", diffPath], {
+    cwd: consumerDir,
+  });
+  if (JSON.parse(fs.readFileSync(diffPath, "utf8")).status !== "complete") {
+    throw new Error("Packed hbm diff alias produced an invalid comparison");
+  }
+
   run(
     process.execPath,
     [

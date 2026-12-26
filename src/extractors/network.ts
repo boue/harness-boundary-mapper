@@ -1,5 +1,5 @@
 import { Node, SyntaxKind, type CallExpression, type ObjectLiteralExpression } from "ts-morph";
-import { calleeName, calleeObjectName, staticString } from "../ast.js";
+import { staticString } from "../ast.js";
 import type { AxiosInstanceBinding } from "../bindings.js";
 import { knownField, statusFromFields, unknownField } from "../fields.js";
 import { findingFromNode, makeUnknown, type ExtractorContext, type ExtractorOutput } from "./shared.js";
@@ -132,7 +132,7 @@ export function extractNetworkCalls(context: ExtractorContext): ExtractorOutput 
 
     const api = context.bindings.resolveCall(call);
     if (!api) {
-      if (calleeName(call) === "fetch" && !calleeObjectName(call) && !context.bindings.hasImport("fetch")) {
+      if (context.bindings.canUseGlobal(call, "fetch")) {
         const init = secondArgObject(call);
         const methodProperty = init?.getProperty("method");
         const method = objectMethod(init);

@@ -69,6 +69,9 @@ describe("Harness Boundary Mapper", () => {
     expect(inventory.processExecutions.some((finding) => finding.status === "unknown" && finding.fields.command?.reason === "dynamic_command")).toBe(true);
     expect(inventory.networkCalls.some((finding) => finding.fields.url?.value === "https://payments.example.com/refunds")).toBe(true);
     expect(inventory.networkCalls.some((finding) => finding.fields.url?.reason === "dynamic_url")).toBe(true);
+    expect(inventory.networkCalls.some((finding) => finding.fields.url?.value === "not-a-network-effect")).toBe(false);
+    expect(inventory.stateAccesses.some((finding) => finding.fields.key?.value === "local.txt")).toBe(true);
+    expect(inventory.coverage.unresolved.some((item) => item.path.includes("axios"))).toBe(false);
     expect(inventory.graph.nodes.filter((node) => node.kind === "process")).toHaveLength(8);
     expect(inventorySchemaErrors(inventory)).toEqual([]);
   });

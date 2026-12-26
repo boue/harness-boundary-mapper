@@ -13,9 +13,11 @@ const CHILD_PROCESS_OPERATIONS = new Set([
   "fork",
 ]);
 
-function staticArguments(call: CallExpression): string | undefined {
+function staticArguments(call: CallExpression, operation: string): string | undefined {
+  if (operation === "exec" || operation === "execSync") return "[]";
   const argument = call.getArguments()[1];
   if (!argument) return "[]";
+  if (operation === "fork" && Node.isObjectLiteralExpression(argument)) return "[]";
   if (!Node.isArrayLiteralExpression(argument)) return undefined;
   const values: string[] = [];
   for (const element of argument.getElements()) {
@@ -27,17 +29,22 @@ function staticArguments(call: CallExpression): string | undefined {
   return JSON.stringify(values);
 }
 
-function staticShell(call: CallExpression): string {
+function staticShell(call: CallExpression): { value: string; dynamic: boolean } {
   for (const argument of call.getArguments().slice(1)) {
     if (!Node.isObjectLiteralExpression(argument)) continue;
     const property = argument.getProperty("shell");
     if (!property || !Node.isPropertyAssignment(property)) continue;
     const initializer = property.getInitializer();
     if (!initializer) continue;
-    if (Node.isTrueLiteral(initializer) || Node.isFalseLiteral(initializer)) return initializer.getText();
-    if (Node.isExpression(initializer)) return staticString(initializer) ?? "dynamic";
+    if (Node.isTrueLiteral(initializer) || Node.isFalseLiteral(initializer)) {
+      return { value: initializer.getText(), dynamic: false };
+    }
+    if (Node.isExpression(initializer)) {
+      const value = staticString(initializer);
+      return value === undefined ? { value: "", dynamic: true } : { value, dynamic: false };
+    }
   }
-  return "unspecified";
+  return { value: "unspecified", dynamic: false };
 }
 
 export function extractProcessExecutions(context: ExtractorContext): ExtractorOutput {
@@ -53,13 +60,14 @@ export function extractProcessExecutions(context: ExtractorContext): ExtractorOu
     const operation = childProcess ? api.exportName : "execa";
     const commandArgument = call.getArguments()[0];
     const command = commandArgument && Node.isExpression(commandArgument) ? staticString(commandArgument) : undefined;
-    const args = staticArguments(call);
+    const args = staticArguments(call, operation);
+    const shell = staticShell(call);
     const fields = {
       runner: knownField(childProcess ? "child_process" : "execa"),
       operation: knownField(operation),
       command: command ? knownField(command) : unknownField("dynamic_command"),
       arguments: args ? knownField(args) : unknownField("dynamic_command"),
-      shell: knownField(staticShell(call)),
+      shell: shell.dynamic ? unknownField("dynamic_command") : knownField(shell.value),
     };
     const finding = findingFromNode({
       category: "processExecution",
@@ -71,7 +79,7 @@ export function extractProcessExecutions(context: ExtractorContext): ExtractorOu
       fields,
     });
     output.findings.push(finding);
-    if (!command || !args) {
+    if (!command || !args || shell.dynamic) {
       output.unknowns.push(makeUnknown({
         reason: "dynamic_command",
         category: "processExecution",

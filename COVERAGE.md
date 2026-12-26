@@ -26,7 +26,9 @@ A dynamic `import()` or `require()` with a non-literal specifier does not expand
 - Files outside the repository root after path normalization
 - Binary and non-source assets
 
-Every skipped, unreadable, or unresolvable file that could hide a boundary produces a coverage diagnostic. Coverage is part of the inventory.
+Automatic routine exclusions remain visible as informational coverage diagnostics and do not make an inventory incomplete by themselves. Unreadable or unresolvable source, dynamic imports, and explicitly requested roots that are missing or excluded remain completion-affecting. Coverage is part of the inventory.
+
+TypeScript configuration is parsed as JSONC, including chained `extends`, inherited `baseUrl`, and `paths`. Supported internal imports and path aliases use the same TypeScript module-resolution result for coverage and graph edges. Configuration errors that can hide source make the inventory incomplete.
 
 ## Partial analysis
 
@@ -48,7 +50,7 @@ Negative examples: generic plugin maps with no tool-shaped fields; comments or d
 
 ### State access
 
-Supported: `fs` read/write/append with a path argument; `localStorage` / `sessionStorage` get/set; `get` / `set` / `put` / `delete` on identifiers named as stores, caches, or databases when the callee is a static property access.
+Supported: bound `fs` / `node:fs` read/write/append calls, including `fs.promises`, with a path argument; `localStorage` / `sessionStorage` get/set; `get` / `set` / `put` / `delete` on identifiers named as stores, caches, or databases when the callee is a static property access.
 
 Negative examples: pure in-memory variables; logging; `JSON.parse` of a local string; ORM model class declarations with no call.
 
@@ -61,6 +63,16 @@ Supported: `fetch`, `axios`, `got`, `http.request`, `https.request`, and `undici
 Negative examples: URL construction with no request; type-only imports of HTTP clients; comments containing URLs.
 
 A static method with a constructed URL records the method and marks the URL `unknown` with reason `dynamic_url`.
+
+Supported HTTP clients are resolved through named, default, namespace, and CommonJS import bindings, including aliases. Same-file `axios.create()` instances support static `baseURL` values and request paths. A local function with a client-like name is not a network finding.
+
+### Process execution
+
+Supported: named, namespace, default, and CommonJS bindings for `child_process` / `node:child_process` `exec`, `execSync`, `spawn`, `spawnSync`, `execFile`, `execFileSync`, and `fork`, plus imported `execa`. Static command, argument, and shell values are preserved independently.
+
+Negative examples: user-defined functions named `exec` or `spawn`, object methods with no supported import binding, and comments containing commands.
+
+A recognized execution with a dynamic command, argument list, or shell value preserves the finding and records `dynamic_command`.
 
 ### Permission checks
 
@@ -79,6 +91,8 @@ Negative examples: authentication-only login; feature flags unrelated to permiss
 - `dynamic_callee`
 - `dynamic_url`
 - `dynamic_method`
+- `dynamic_command`
+- `unresolved_tsconfig`
 - `dynamic_state_key`
 - `dynamic_tool_name`
 - `dynamic_entry_target`
@@ -96,7 +110,7 @@ Category extractors emit findings only. The graph builder adds an edge only when
 - **start**: a root entry whose resolved module is a covered source file
 - **call**: a static call or static import to a resolved function or module
 - **registers**: a tool registration in a covered file
-- **resource-access**: a state or network finding whose enclosing function or file is known
+- **resource-access**: a state, network, or process finding whose enclosing function or file is known
 - **permission-gating**: a permission check and a later resource or tool finding in the same function, with the check span ending before the gated span
 - **unknown**: an unresolved relationship; the missing endpoint is not guessed
 

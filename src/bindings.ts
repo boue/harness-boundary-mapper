@@ -30,6 +30,13 @@ export class FileBindings {
     if (!Node.isPropertyAccessExpression(expression)) return undefined;
 
     const object = expression.getExpression();
+    if (Node.isPropertyAccessExpression(object) && object.getName() === "promises") {
+      const root = object.getExpression();
+      if (Node.isIdentifier(root)) {
+        const binding = this.imports.get(root.getText());
+        if (binding?.module === "fs") return { module: "fs", exportName: expression.getName() };
+      }
+    }
     if (!Node.isIdentifier(object)) return undefined;
     const binding = this.imports.get(object.getText());
     if (!binding || (binding.exportName !== "*" && binding.exportName !== "default")) return undefined;
@@ -47,6 +54,13 @@ export class FileBindings {
 
   hasImport(localName: string): boolean {
     return this.imports.has(localName);
+  }
+
+  canUseGlobal(call: CallExpression, name: string): boolean {
+    const expression = call.getExpression();
+    if (!Node.isIdentifier(expression) || expression.getText() !== name || this.hasImport(name)) return false;
+    const declarations = expression.getSymbol()?.getDeclarations() ?? [];
+    return !declarations.some((declaration) => declaration.getSourceFile() === this.sourceFile);
   }
 
   private bind(localName: string, module: string, exportName: string): void {

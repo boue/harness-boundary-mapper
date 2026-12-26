@@ -6,7 +6,7 @@ Copyright (c) 2026 Germain Boue
 
 **See what an agent can touch before it runs.**
 
-Harness Boundary Mapper is a read-only static analyzer for TypeScript agent repositories. It maps entry points, tool registrations, state access, network calls, and permission checks into a source-linked JSON inventory and a Graphviz diagram.
+Harness Boundary Mapper is a read-only static analyzer for TypeScript agent repositories. It maps entry points, tool registrations, state access, network calls, process execution, and permission checks into a source-linked JSON inventory and a Graphviz diagram.
 
 Use it to review an agent's capabilities, audit permission evidence, and give coding agents reliable context about the harness. Dynamic behavior is recorded as `unknown`, and the target agent is never executed.
 
@@ -135,6 +135,7 @@ The expected result is `incomplete` with exit code `2` because the webhook desti
 | Tool registrations | `registerTool`, `addTool`, `tools: [...]`, and MCP-style `.tool("name", ...)` with statically visible names and handlers |
 | State access | `fs` read/write, `localStorage` / `sessionStorage`, and `get` / `set` / `put` / `delete` on identifiers named as stores, caches, or databases |
 | Network calls | `fetch`, `axios`, `got`, `http.request`, `https.request`, and `undici` request calls |
+| Process execution | Bound `child_process` / `node:child_process` execution APIs and imported `execa`, with static command and argument evidence |
 | Permission checks | `authorize`, `checkPermission`, `requirePermission`, `can`, `assertPermission`, permission-literal guards, and authorization middleware identifiers |
 
 Each finding carries a stable ID, source location, evidence excerpt, and `known` or `unknown` status.

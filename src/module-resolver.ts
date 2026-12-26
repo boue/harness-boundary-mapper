@@ -28,10 +28,8 @@ export class ModuleResolver {
 
     const absolute = path.resolve(resolved.resolvedFileName);
     if (!isInsideRepo(this.repoRoot, absolute)) return internal ? { kind: "unresolved" } : { kind: "external" };
-    if (isExcludedPath(this.repoRoot, absolute)) return { kind: "excluded" };
-    if (!isSourceFile(absolute) || isDeclarationFile(absolute)) {
-      return internal ? { kind: "unresolved" } : { kind: "external" };
-    }
+    if (isExcludedPath(this.repoRoot, absolute)) return internal ? { kind: "excluded" } : { kind: "external" };
+    if (!isSourceFile(absolute) || isDeclarationFile(absolute)) return internal ? { kind: "unresolved" } : { kind: "external" };
     return { kind: "source", repoPath: toRepoPath(this.repoRoot, absolute) };
   }
 

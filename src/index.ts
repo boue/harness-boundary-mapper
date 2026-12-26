@@ -1,6 +1,6 @@
 export { analyzeRepository } from "./analyze.js";
 export { emitDot } from "./graph.js";
-export { DIFF_SCHEMA_VERSION, IDENTITY_VERSION, diffInventories, renderCapabilityDiff } from "./diff.js";
+export { assertValidCapabilityDiff, DIFF_SCHEMA_VERSION, IDENTITY_VERSION, diffInventories, renderCapabilityDiff } from "./diff.js";
 export type { CapabilityDelta, CapabilityDiff, SemanticEffect } from "./diff.js";
 export { evaluatePolicy, loadPolicyFile } from "./policy.js";
 export type { PolicyFile, PolicyResult, PolicyRule, PolicyViolation } from "./policy.js";

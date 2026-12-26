@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { analyzeRepository } from "./analyze.js";
-import { diffInventories, renderCapabilityDiff } from "./diff.js";
+import { assertValidCapabilityDiff, diffInventories, renderCapabilityDiff } from "./diff.js";
 import { evaluatePolicy, loadPolicyFile } from "./policy.js";
 import { AnalyzerAbortError, PRODUCER_VERSION, type Inventory } from "./types.js";
 
@@ -100,6 +100,7 @@ function runDiffCli(argv: string[]): number {
   try {
     const diff = diffInventories(readInventory(options.base), readInventory(options.head));
     if (options.policy) diff.policy = evaluatePolicy(diff, loadPolicyFile(options.policy));
+    assertValidCapabilityDiff(diff);
     const rendered = options.format === "markdown" ? renderCapabilityDiff(diff) : `${JSON.stringify(diff, null, 2)}\n`;
     if (options.output) fs.writeFileSync(path.resolve(options.output), rendered, "utf8");
     else process.stdout.write(rendered);

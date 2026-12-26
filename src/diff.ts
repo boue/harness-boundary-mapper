@@ -224,6 +224,12 @@ function sortChanges(changes: CapabilityDelta[]): CapabilityDelta[] {
   });
 }
 
+export function assertValidCapabilityDiff(diff: CapabilityDiff): void {
+  if (validateDiff(diff)) return;
+  const details = (validateDiff.errors ?? []).map((error) => `${error.instancePath || "/"} ${error.message ?? "invalid"}`).join("; ");
+  throw new Error(`Capability diff failed JSON Schema validation: ${details}`);
+}
+
 export function diffInventories(base: Inventory, head: Inventory): CapabilityDiff {
   if (base.schemaVersion !== "2.0.0" || head.schemaVersion !== "2.0.0") {
     throw new AnalyzerAbortError("unsupported_inventory_schema", "Semantic diff requires two 2.0.0 inventories; regenerate the baseline and head.");
@@ -298,10 +304,7 @@ export function diffInventories(base: Inventory, head: Inventory): CapabilityDif
     changes: sortChanges(changes),
     limitations,
   };
-  if (!validateDiff(diff)) {
-    const details = (validateDiff.errors ?? []).map((error) => `${error.instancePath || "/"} ${error.message ?? "invalid"}`).join("; ");
-    throw new Error(`Capability diff failed JSON Schema validation: ${details}`);
-  }
+  assertValidCapabilityDiff(diff);
   return diff;
 }
 

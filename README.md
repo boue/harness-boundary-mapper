@@ -262,6 +262,10 @@ Analyze options also include repeated `--root <path>` flags for additional entry
 | Diff | `2` | Incomplete or indeterminate comparison without `--allow-incomplete` and without a `--fail-on-change` failure |
 | Diff | `0` | Complete comparison, or an allowed incomplete comparison without a `--fail-on-change` failure |
 
+### Open-source validation
+
+Read the [hand-checked open-source results](docs/validation/README.md) for pinned analyses of Firecrawl MCP, Supabase MCP, and the MCP Everything reference server. The reports include reproduction commands, source-backed capability checks, and explicitly missed registration patterns.
+
 ### Development
 
 For development in this repository, install dependencies with `npm ci`, then run:

@@ -91,7 +91,7 @@ Agentic projects connect model-driven decisions to tools that can read files, ch
 
 ## Examples
 
-Both examples analyze included fixtures without executing them.
+Both examples analyze included fixtures without executing them. Diagrams are embedded as PNG for consistent GitHub rendering, with SVG downloads for the vector originals.
 
 ### 1. Basic Graphviz diagram
 
@@ -103,7 +103,9 @@ npm run analyze -- --target fixtures/static-agent --out /tmp/hbm-static-agent
 
 This complete run writes `inventory.json`, `graph.dot`, and `graph.svg` to `/tmp/hbm-static-agent`:
 
-![Graphviz diagram of the static-agent fixture, showing entry points, module imports, a registered search tool, file and network access, and permission-gating edges](docs/images/static-agent-graph.svg)
+![Graphviz diagram of the static-agent fixture, showing entry points, module imports, a registered search tool, file and network access, and permission-gating edges](docs/images/static-agent-graph.png)
+
+[Download the vector SVG](docs/images/static-agent-graph.svg)
 
 The diagram shows:
 
@@ -122,7 +124,9 @@ npm run analyze -- --target fixtures/customer-ops-agent --out /tmp/hbm-customer-
 
 The expected result is `incomplete` with exit code `2` because the webhook destination is dynamic. Graphviz still renders the partial map, preserving both confirmed boundaries and the unresolved destination:
 
-![Graphviz diagram of a customer-operations agent, contrasting a permission-gated order lookup with refund, audit-file, and dynamic-webhook side effects](docs/images/customer-ops-agent-graph.svg)
+![Graphviz diagram of a customer-operations agent, contrasting a permission-gated order lookup with refund, audit-file, and dynamic-webhook side effects](docs/images/customer-ops-agent-graph.png)
+
+[Download the vector SVG](docs/images/customer-ops-agent-graph.svg)
 
 #### Insights from the graph
 
@@ -162,7 +166,7 @@ Semantic identity excludes source paths, offsets, excerpts, and occurrence IDs. 
 
 Incomplete inputs remain visible in the diff. Confirmed additions and uniquely matched target changes are preserved, while an unpaired disappearance under incomplete head coverage is `indeterminate`. A dynamic destination becoming static is a resolution change rather than proof of a new runtime host.
 
-Diff exit codes are `0` for a completed comparison, `2` for an incomplete or indeterminate comparison, and `1` for invalid or incompatible inputs. Capability changes do not force failure by themselves; policy thresholds are a separate concern.
+Diff exit codes are `0` for a completed comparison, `2` for an incomplete or indeterminate comparison, and `1` for invalid or incompatible inputs. Capability changes do not force failure unless `--fail-on-change` is set. Use `--allow-incomplete` when incomplete evidence should be retained without producing exit `2`.
 
 The JSON contract is available at `schema/capability-diff.schema.json`.
 
@@ -186,13 +190,28 @@ A completed run with any unknown finding or coverage diagnostic has `status: "in
 
 Read [COVERAGE.md](COVERAGE.md) for roots, traversal, exclusions, the closed pattern matrix, negative examples, and unknown reason codes.
 
+### CLI flags
+
+| Scope | Flag | Effect |
+| --- | --- | --- |
+| Analyze | `--no-svg` | Write JSON and DOT without invoking Graphviz or emitting a renderer diagnostic |
+| Analyze and diff | `--allow-incomplete` | Return `0` for an incomplete analysis or comparison; the artifact retains `status: "incomplete"` |
+| Diff | `--fail-on-change` | Return `1` when the diff contains semantic changes, including an incomplete comparison with changes |
+| Global | `--help`, `-h` | Print command usage and exit `0` |
+| Global | `--version`, `-v` | Print the producer version and exit `0` |
+
+Analyze options also include repeated `--root <path>` flags for additional entry files or directories. Diff options include `--format json|markdown` and `--out <file>`; without `--out`, the diff is written to standard output.
+
 ### Exit codes
 
-| Code | Meaning |
-| --- | --- |
-| `0` | Complete inventory |
-| `2` | Successful but incomplete inventory (`unknown` findings or coverage diagnostics) |
-| `1` | Abort (missing target, unloadable project, or unwritable output) |
+| Command | Code | Meaning |
+| --- | --- | --- |
+| Analyze | `0` | Complete inventory, or incomplete inventory with `--allow-incomplete` |
+| Analyze | `2` | Successful but incomplete inventory without `--allow-incomplete` |
+| Analyze | `1` | Abort (missing target, unloadable project, or unwritable output) |
+| Diff | `1` | Invalid or incompatible inputs, or semantic changes with `--fail-on-change` |
+| Diff | `2` | Incomplete or indeterminate comparison without `--allow-incomplete` and without a `--fail-on-change` failure |
+| Diff | `0` | Complete comparison, or an allowed incomplete comparison without a `--fail-on-change` failure |
 
 ### Development
 

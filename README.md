@@ -223,3 +223,7 @@ npm run test:package
 ```
 
 The package smoke test packs the library, installs it into a temporary consumer, and checks the executable, library exports, schema export, and generated artifacts.
+
+## License
+
+Harness Boundary Mapper is available under the [MIT License](LICENSE).

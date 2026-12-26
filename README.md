@@ -16,7 +16,13 @@ Requires Node.js 20 or newer. Graphviz `dot` on `PATH` is optional for rendering
 
 ### 1. Install
 
-Install a pinned commit while the package is distributed from GitHub:
+Install from npm:
+
+```bash
+npm install --save-dev harness-boundary-mapper
+```
+
+For a pinned GitHub installation instead, use:
 
 ```bash
 npm install --save-dev github:boue/harness-boundary-mapper#COMMIT_SHA
@@ -53,6 +59,12 @@ hbm diff \
 ```
 
 The diff matches semantic capabilities across formatting and file moves. It distinguishes tool-exposure changes from effects that only exist elsewhere in the repository. JSON is the automation contract; Markdown is a review rendering.
+
+## Agent skill
+
+The included [Harness Boundary Mapper skill](skills/harness-boundary-mapper/SKILL.md) guides coding agents through capability reviews. It triggers on tool-registration, handler, permission, state, network, and process changes. It uses the published CLI or `npx`, interprets evidence and limitations, applies policy files, and produces actionable human summaries.
+
+Copy `skills/harness-boundary-mapper` into your agent's skills directory to use it.
 
 ## Why Harness Boundary Mapper exists
 

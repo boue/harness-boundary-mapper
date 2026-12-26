@@ -63,6 +63,10 @@ try {
   if (!fs.existsSync(path.join(outputDir, "graph.dot"))) {
     throw new Error("Packed CLI did not emit graph.dot");
   }
+  const skillPath = path.join(consumerDir, "node_modules", "harness-boundary-mapper", "skills", "harness-boundary-mapper", "SKILL.md");
+  if (!fs.existsSync(skillPath)) {
+    throw new Error("Packed package did not include the agent skill");
+  }
   if (fs.existsSync(path.join(outputDir, "graph.svg"))) {
     throw new Error("Packed CLI emitted SVG despite --no-svg");
   }

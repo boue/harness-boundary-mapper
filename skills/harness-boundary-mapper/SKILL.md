@@ -46,7 +46,7 @@ When the review is one checkout and the user asks for a pull request against its
 git -C "$REPO" rev-parse --verify --end-of-options '@{upstream}'
 ```
 
-2. Resolve both refs to commits that are already local:
+2. Set `HEAD_REF` to the head ref the user names. When the user names no head ref, set `HEAD_REF` to `HEAD`. Resolve both refs to commits that are already local:
 
 ```bash
 BASE_TIP=$(git -C "$REPO" rev-parse --verify --end-of-options "$BASE_REF^{commit}")

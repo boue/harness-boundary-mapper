@@ -16,13 +16,18 @@ Requires Node.js 20 or newer. Graphviz `dot` on `PATH` is optional for rendering
 
 ### 1. Install
 
-Install from npm:
+Install `@boue/harness-boundary-mapper` from GitHub Packages. In the project that will use it, add this `.npmrc` and a classic personal access token with `read:packages`:
 
-```bash
-npm install --save-dev harness-boundary-mapper
+```text
+@boue:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=TOKEN
 ```
 
-For a pinned GitHub installation instead, use:
+```bash
+npm install --save-dev @boue/harness-boundary-mapper
+```
+
+For a pinned Git installation that does not use the package registry, use:
 
 ```bash
 npm install --save-dev github:boue/harness-boundary-mapper#COMMIT_SHA
@@ -288,6 +293,8 @@ npm run test:package
 ```
 
 The package smoke test packs the library, installs it into a temporary consumer, and checks the executable, library exports, schema export, and generated artifacts.
+
+`npm publish` sends the package to GitHub Packages at `https://npm.pkg.github.com`. Authenticate in your user `~/.npmrc` with a classic personal access token that has `write:packages`. Do not commit that token. The first published version is private until its visibility is changed in the package settings.
 
 ## License
 

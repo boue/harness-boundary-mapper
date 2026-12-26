@@ -63,7 +63,7 @@ try {
   if (!fs.existsSync(path.join(outputDir, "graph.dot"))) {
     throw new Error("Packed CLI did not emit graph.dot");
   }
-  const skillPath = path.join(consumerDir, "node_modules", "harness-boundary-mapper", "skills", "harness-boundary-mapper", "SKILL.md");
+  const skillPath = path.join(consumerDir, "node_modules", "@boue", "harness-boundary-mapper", "skills", "harness-boundary-mapper", "SKILL.md");
   if (!fs.existsSync(skillPath)) {
     throw new Error("Packed package did not include the agent skill");
   }
@@ -94,11 +94,11 @@ try {
       "--input-type=module",
       "-e",
       `import { createRequire } from "node:module";
-import { analyzeRepository, diffInventories, SCHEMA_VERSION } from "harness-boundary-mapper";
+import { analyzeRepository, diffInventories, SCHEMA_VERSION } from "@boue/harness-boundary-mapper";
 const require = createRequire(process.cwd() + "/package.json");
-const schema = require("harness-boundary-mapper/schema/inventory.schema.json");
-const diffSchema = require("harness-boundary-mapper/schema/capability-diff.schema.json");
-const policySchema = require("harness-boundary-mapper/schema/policy.schema.json");
+const schema = require("@boue/harness-boundary-mapper/schema/inventory.schema.json");
+const diffSchema = require("@boue/harness-boundary-mapper/schema/capability-diff.schema.json");
+const policySchema = require("@boue/harness-boundary-mapper/schema/policy.schema.json");
 if (typeof analyzeRepository !== "function" || typeof diffInventories !== "function" || SCHEMA_VERSION !== "2.0.0" || !schema.$id.includes("boue/harness-boundary-mapper") || !diffSchema.$id.includes("boue/harness-boundary-mapper") || !policySchema.$id.includes("boue/harness-boundary-mapper")) {
   throw new Error("Package exports failed smoke verification");
 }`,

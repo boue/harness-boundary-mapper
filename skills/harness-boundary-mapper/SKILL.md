@@ -13,7 +13,7 @@ Use the analyzer to produce evidence. Keep target code unexecuted and base every
 
 For a capability diff, identify base and head checkouts. Use the same Harness Boundary Mapper version for both. Keep every output directory outside its target repository.
 
-Choose a pinned version, such as `1.0.1`. Use `npx --yes harness-boundary-mapper@1.0.1` when the package is not installed. Use `hbm` when it is installed.
+Choose a pinned version, such as `1.0.1`. Install `@boue/harness-boundary-mapper` from GitHub Packages. The project `.npmrc` must map `@boue` to `https://npm.pkg.github.com`, and npm must authenticate there with a token that has `read:packages`. Use `npx --yes @boue/harness-boundary-mapper@1.0.1` when the package is not installed. Use `hbm` when it is installed.
 
 Record each command's exit code:
 
@@ -24,12 +24,12 @@ Record each command's exit code:
 ### 2. Analyze base and head
 
 ```bash
-npx --yes harness-boundary-mapper@1.0.1 \
+npx --yes @boue/harness-boundary-mapper@1.0.1 \
   --target /path/to/base-repo \
   --out /tmp/hbm-base \
   --no-svg
 
-npx --yes harness-boundary-mapper@1.0.1 \
+npx --yes @boue/harness-boundary-mapper@1.0.1 \
   --target /path/to/head-repo \
   --out /tmp/hbm-head \
   --no-svg
@@ -42,7 +42,7 @@ For a single-repository audit, analyze only the current checkout and inspect `in
 ### 3. Compare the inventories
 
 ```bash
-npx --yes harness-boundary-mapper@1.0.1 diff \
+npx --yes @boue/harness-boundary-mapper@1.0.1 diff \
   --base /tmp/hbm-base/inventory.json \
   --head /tmp/hbm-head/inventory.json \
   --format markdown \

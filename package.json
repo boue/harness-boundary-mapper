@@ -1,5 +1,5 @@
 {
-  "name": "harness-boundary-mapper",
+  "name": "@boue/harness-boundary-mapper",
   "version": "1.0.1",
   "description": "Read-only static analyzer that inventories agent harness boundaries in one TypeScript repository.",
   "license": "MIT",
@@ -11,6 +11,11 @@
   "homepage": "https://github.com/boue/harness-boundary-mapper#readme",
   "bugs": "https://github.com/boue/harness-boundary-mapper/issues",
   "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
   "bin": {
     "harness-boundary-mapper": "dist/cli.js",
     "hbm": "dist/cli.js"

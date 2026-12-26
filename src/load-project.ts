@@ -1,7 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import { Project, ts, type SourceFile } from "ts-morph";
-import { AnalyzerAbortError } from "./types.js";
+import { diagnosticId } from "./identity.js";
+import { ModuleResolver } from "./module-resolver.js";
+import { AnalyzerAbortError, type Diagnostic } from "./types.js";
 import { isDeclarationFile, isExcludedPath, isInsideRepo, isSourceFile, toRepoPath } from "./paths.js";
 
 export interface LoadedProject {
@@ -9,6 +11,9 @@ export interface LoadedProject {
   project: Project;
   packageJson: Record<string, unknown> | undefined;
   tsconfigPath: string | undefined;
+  tsconfigFiles: string[];
+  configDiagnostics: Diagnostic[];
+  resolver: ModuleResolver;
   unreadableFiles: string[];
 }
 
@@ -72,11 +77,28 @@ export function loadProject(targetPath: string): LoadedProject {
   }
 
   const hasTsconfig = fs.existsSync(tsconfigPath);
+  let tsconfigFiles: string[] = [];
+  let compilerOptions: ts.CompilerOptions = {};
+  const configDiagnostics: Diagnostic[] = [];
   if (hasTsconfig) {
-    try {
-      readJsonFile(tsconfigPath);
-    } catch {
+    const read = ts.readConfigFile(tsconfigPath, ts.sys.readFile);
+    if (read.error || !read.config) {
       throw new AnalyzerAbortError("tsconfig_invalid", `tsconfig.json could not be parsed in ${repoRoot}`);
+    }
+    tsconfigFiles = Array.isArray(read.config.files)
+      ? read.config.files.filter((item: unknown): item is string => typeof item === "string")
+      : [];
+    const parsed = ts.parseJsonConfigFileContent(read.config, ts.sys, repoRoot, undefined, tsconfigPath);
+    compilerOptions = parsed.options;
+    for (const diagnostic of parsed.errors) {
+      const message = ts.flattenDiagnosticMessageText(diagnostic.messageText, " ");
+      configDiagnostics.push({
+        id: diagnosticId({ code: "tsconfig_diagnostic", path: "tsconfig.json", message }),
+        code: "tsconfig_diagnostic",
+        message,
+        path: "tsconfig.json",
+        reason: "unresolved_tsconfig",
+      });
     }
   }
 
@@ -96,6 +118,7 @@ export function loadProject(targetPath: string): LoadedProject {
     skipFileDependencyResolution: true,
     skipLoadingLibFiles: true,
     compilerOptions: {
+      ...compilerOptions,
       allowJs: true,
       noEmit: true,
       skipLibCheck: true,
@@ -128,6 +151,9 @@ export function loadProject(targetPath: string): LoadedProject {
     project,
     packageJson,
     tsconfigPath: hasTsconfig ? tsconfigPath : undefined,
+    tsconfigFiles,
+    configDiagnostics,
+    resolver: new ModuleResolver(repoRoot, compilerOptions),
     unreadableFiles,
   };
 }

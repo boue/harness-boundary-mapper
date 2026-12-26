@@ -120,7 +120,7 @@ export function analyzeRepository(options: AnalyzeOptions): AnalyzeResult {
   const coverage = collectCoverage(loaded, options.roots ?? []);
   const findings: Finding[] = [];
   const unknowns: UnknownFinding[] = [...coverage.unknowns];
-  const diagnostics: Diagnostic[] = [...coverage.diagnostics];
+  const diagnostics: Diagnostic[] = [...loaded.configDiagnostics, ...coverage.diagnostics];
 
   for (const repoPath of loaded.unreadableFiles) {
     coverage.report.unresolved.push({ path: repoPath, reason: "file_unreadable" });
@@ -266,6 +266,7 @@ export function analyzeRepository(options: AnalyzeOptions): AnalyzeResult {
   const graph = buildGraph({
     repoRoot: loaded.repoRoot,
     repositoryName: repositoryName(loaded.packageJson, loaded.repoRoot),
+    resolver: loaded.resolver,
     files: coverage.analyzedFiles,
     entryPoints,
     toolRegistrations,

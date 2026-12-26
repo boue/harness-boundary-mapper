@@ -47,6 +47,18 @@ describe("Harness Boundary Mapper", () => {
     expect(inventory.unknowns.some((item) => item.reason === "dynamic_url")).toBe(true);
   });
 
+  it("resolves JSONC extended tsconfig path aliases in coverage and graph", () => {
+    const { inventory } = analyzeFixture("config-agent");
+    expect(inventory.status).toBe("complete");
+    expect(inventory.coverage.analyzed).toContain("src/agent.ts");
+    expect(inventory.networkCalls.some((finding) => finding.fields.url?.value === "https://config.example.com/ready")).toBe(true);
+    expect(inventory.graph.edges.some((edge) => {
+      const from = inventory.graph.nodes.find((node) => node.id === edge.from);
+      const to = inventory.graph.nodes.find((node) => node.id === edge.to);
+      return edge.label === "import" && from?.label === "src/index.ts" && to?.label === "src/agent.ts";
+    })).toBe(true);
+  });
+
   it("marks dynamic mixed-agent behavior unknown and incomplete", () => {
     const { inventory } = analyzeFixture("mixed-agent");
     expect(inventory.status).toBe("incomplete");

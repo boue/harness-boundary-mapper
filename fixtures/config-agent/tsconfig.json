@@ -1,0 +1,10 @@
+{
+  // Exercise JSONC and inherited path aliases.
+  "extends": "./config/base.json",
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "noEmit": true,
+  },
+  "include": ["src/**/*.ts"]
+}

@@ -10,6 +10,8 @@ export const UNKNOWN_REASONS = [
   "dynamic_callee",
   "dynamic_url",
   "dynamic_method",
+  "dynamic_command",
+  "unresolved_tsconfig",
   "dynamic_state_key",
   "dynamic_tool_name",
   "dynamic_entry_target",

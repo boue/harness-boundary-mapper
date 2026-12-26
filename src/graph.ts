@@ -2,11 +2,13 @@ import { Node, SyntaxKind, type SourceFile } from "ts-morph";
 import { calleeName, enclosingFunction, functionName, moduleSpecifiers } from "./ast.js";
 import { edgeId, nodeId } from "./identity.js";
 import { toRepoPath } from "./paths.js";
+import type { ModuleResolver } from "./module-resolver.js";
 import type { Finding, GraphEdge, GraphNode, Inventory, UnknownFinding } from "./types.js";
 
 export interface GraphBuildInput {
   repoRoot: string;
   repositoryName: string;
+  resolver: ModuleResolver;
   files: SourceFile[];
   entryPoints: Finding[];
   toolRegistrations: Finding[];
@@ -46,32 +48,6 @@ function enclosingOwner(file: SourceFile, start: number, repoRoot: string): { id
   const fn = enclosingFunction(node);
   if (!fn) return { id: moduleNodeId(repoPath), path: repoPath };
   return { id: functionNodeId(repoPath, functionName(fn)), path: repoPath };
-}
-
-function resolveImportTarget(fromPath: string, specifier: string, files: Set<string>): string | undefined {
-  if (!specifier.startsWith(".")) return undefined;
-  const fromDir = fromPath.split("/").slice(0, -1).join("/");
-  const joined = `${fromDir}/${specifier}`.replace(/\/\.\//g, "/");
-  const normalized = joined
-    .split("/")
-    .reduce<string[]>((parts, part) => {
-      if (part === "." || part === "") return parts;
-      if (part === "..") {
-        parts.pop();
-        return parts;
-      }
-      parts.push(part);
-      return parts;
-    }, [])
-    .join("/");
-  const candidates = [
-    normalized,
-    `${normalized}.ts`,
-    `${normalized}.js`,
-    normalized.replace(/\.js$/, ".ts"),
-    `${normalized}/index.ts`,
-  ];
-  return candidates.find((candidate) => files.has(candidate));
 }
 
 /**
@@ -116,7 +92,8 @@ export function buildGraph(input: GraphBuildInput): Inventory["graph"] {
 
     for (const item of moduleSpecifiers(file)) {
       if (item.dynamic || !item.specifier) continue;
-      const target = resolveImportTarget(repoPath, item.specifier, filePaths);
+      const resolution = input.resolver.resolve(repoPath, item.specifier);
+      const target = resolution.kind === "source" && filePaths.has(resolution.repoPath) ? resolution.repoPath : undefined;
       if (!target) continue;
       addEdge(edges, {
         id: edgeId({ kind: "call", from: moduleNodeId(repoPath), to: moduleNodeId(target), label: "import" }),

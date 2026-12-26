@@ -77,14 +77,9 @@ function scriptSourceCandidates(script: string): string[] {
     .filter((token) => isSourceFile(token) || token.startsWith("./") || token.startsWith("src/"));
 }
 
-function readTsconfigRoots(tsconfigPath: string | undefined, repoRoot: string): string[] {
-  if (!tsconfigPath) return [];
-  const raw = JSON.parse(fs.readFileSync(tsconfigPath, "utf8")) as {
-    files?: string[];
-    include?: string[];
-  };
+function readTsconfigRoots(tsconfigFiles: string[], repoRoot: string): string[] {
   const roots: string[] = [];
-  for (const file of raw.files ?? []) {
+  for (const file of tsconfigFiles) {
     const resolved = resolveExistingSource(repoRoot, file);
     if (resolved) roots.push(resolved);
   }
@@ -122,19 +117,11 @@ function collectPackageRoots(packageJson: Record<string, unknown> | undefined, r
   return roots;
 }
 
-function resolveSpecifier(fromFile: string, specifier: string, repoRoot: string): string | undefined {
-  if (!specifier.startsWith(".") && !specifier.startsWith("/")) return undefined;
-  const fromDir = path.dirname(resolveInsideRepo(repoRoot, fromFile));
-  const absolute = path.resolve(fromDir, specifier);
-  const rewritten = absolute.replace(/\.js$/, ".ts").replace(/\.mjs$/, ".mts").replace(/\.cjs$/, ".cts");
-  return resolveExistingSource(repoRoot, rewritten) ?? resolveExistingSource(repoRoot, absolute);
-}
-
 /**
  * Discovers coverage roots, traverses static imports, and records skipped files.
  */
 export function collectCoverage(loaded: LoadedProject, extraRoots: string[] = []): CoverageResult {
-  const { repoRoot, project, packageJson, tsconfigPath } = loaded;
+  const { repoRoot, project, packageJson, tsconfigFiles, resolver } = loaded;
   const diagnostics: Diagnostic[] = [];
   const unknowns: UnknownFinding[] = [];
   const excluded: CoverageRecord[] = [];
@@ -143,7 +130,7 @@ export function collectCoverage(loaded: LoadedProject, extraRoots: string[] = []
   collectExcludedFiles(repoRoot, repoRoot, excluded, diagnostics);
 
   for (const root of collectPackageRoots(packageJson, repoRoot)) rootSet.add(root);
-  for (const root of readTsconfigRoots(tsconfigPath, repoRoot)) rootSet.add(root);
+  for (const root of readTsconfigRoots(tsconfigFiles, repoRoot)) rootSet.add(root);
 
   for (const conventional of CONVENTIONAL_ENTRIES) {
     const absolute = path.join(repoRoot, conventional);
@@ -213,11 +200,11 @@ export function collectCoverage(loaded: LoadedProject, extraRoots: string[] = []
 
     for (const item of moduleSpecifiers(sourceFile)) {
       if (item.dynamic || !item.specifier) continue;
-      if (!item.specifier.startsWith(".") && !item.specifier.startsWith("/")) continue;
-      const resolved = resolveSpecifier(current, item.specifier, repoRoot);
-      if (!resolved || visited.has(resolved) || queue.includes(resolved)) continue;
+      const resolution = resolver.resolve(current, item.specifier);
+      if (resolution.kind !== "source") continue;
+      const resolved = resolution.repoPath;
+      if (visited.has(resolved) || queue.includes(resolved)) continue;
       const absolute = resolveInsideRepo(repoRoot, resolved);
-      if (isExcludedPath(repoRoot, absolute)) continue;
       const resolvedFile = analyzed.get(resolved) ?? project.addSourceFileAtPathIfExists(absolute);
       if (resolvedFile) analyzed.set(resolved, resolvedFile);
       queue.push(resolved);
@@ -256,10 +243,9 @@ export function collectCoverage(loaded: LoadedProject, extraRoots: string[] = []
       }
 
       if (!item.specifier) continue;
-      if (!item.specifier.startsWith(".") && !item.specifier.startsWith("/")) continue;
 
-      const resolved = resolveSpecifier(current, item.specifier, repoRoot);
-      if (resolved) continue;
+      const resolution = resolver.resolve(current, item.specifier);
+      if (resolution.kind === "source" || resolution.kind === "external") continue;
 
       const location = locationOf(item.node, repoRoot);
       unresolved.push({ path: `${location.path}:${item.specifier}`, reason: "unresolved_import" });

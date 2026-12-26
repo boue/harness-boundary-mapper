@@ -1,0 +1,5 @@
+{
+  "name": "config-agent",
+  "type": "module",
+  "main": "src/index.ts"
+}

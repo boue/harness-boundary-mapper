@@ -86,12 +86,16 @@ describe("Harness Boundary Mapper", () => {
 
   it("traces MCP handlers across reexports and cycles while preserving ambiguity", () => {
     const { inventory } = analyzeFixture("mcp-agent");
-    expect(inventory.capabilities).toHaveLength(3);
+    expect(inventory.capabilities).toHaveLength(4);
     const refund = inventory.capabilities.filter((capability) => capability.toolName === "issue_refund");
     expect(refund.map((capability) => capability.effectCategory).sort()).toEqual(["networkCall", "processExecution"]);
     expect(refund.every((capability) => capability.witness.includes("src/handlers.ts#requestRefund"))).toBe(true);
     expect(inventory.capabilities.some((capability) => capability.toolName === "lookup_order")).toBe(true);
     expect(inventory.capabilities.some((capability) => capability.toolName === "duplicate")).toBe(false);
+    const uncalled = inventory.networkCalls.find((finding) => finding.fields.url?.value === "https://uncalled.example.com/effect");
+    expect(uncalled).toBeDefined();
+    expect(inventory.capabilities.some((capability) => capability.effectFindingId === uncalled?.id)).toBe(false);
+    expect(inventory.capabilities.find((capability) => capability.toolName === "partial_tool")?.traceStatus).toBe("partial");
     expect(inventory.unknowns.filter((item) => item.reason === "ambiguous_tool_registration")).toHaveLength(2);
     expect(inventory.unknowns.some((item) => item.reason === "unresolved_handler")).toBe(true);
     expect(inventorySchemaErrors(inventory)).toEqual([]);

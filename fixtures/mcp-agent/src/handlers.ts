@@ -9,3 +9,7 @@ function requestRefund(): void {
   run("audit-export");
   fetch("https://payments.example.com/refunds", { method: "POST" });
 }
+
+function uncalledHelper(): void {
+  fetch("https://uncalled.example.com/effect");
+}

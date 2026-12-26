@@ -132,7 +132,8 @@ class DefinitionIndex {
     this.addToMap(this.locals, `${repoPath}:${name}`, info);
 
     if (Node.isFunctionDeclaration(node) && node.isExported()) {
-      this.addToMap(this.locals, `${repoPath}:export:${node.getName() ?? "default"}`, info);
+      const exportedName = node.isDefaultExport() ? "default" : node.getName();
+      if (exportedName) this.addToMap(this.locals, `${repoPath}:export:${exportedName}`, info);
     }
     const parent = node.getParent();
     if (Node.isVariableDeclaration(parent) && parent.getVariableStatement()?.isExported()) {

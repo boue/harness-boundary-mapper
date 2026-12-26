@@ -112,7 +112,7 @@ The expected result is `incomplete` with exit code `2` because the webhook desti
 
 #### Insights from the graph
 
-1. **The exposed capabilities are immediately visible.** `src/tools.ts` registers `lookup_order` and `issue_refund`. The inventory records their handlers as `lookupOrder` and `issueRefund`, with source locations for the implementations in `src/handlers.ts`.
+1. **The exposed capabilities are immediately visible.** `src/tools.ts` registers `lookup_order` and `issue_refund`. The inventory resolves their handlers as `lookupOrder` and `issueRefund`, and `reaches` edges connect each tool directly to its confirmed effects.
 2. **The order lookup has visible authorization evidence.** `permission: orders.read` has `permission-gating` edges to both the order-cache write and the CRM lookup request. A reviewer can see which effects follow the check.
 3. **The refund path needs authorization review.** `src/handlers.ts#issueRefund` has edges to the payment API, `refund-audit.log`, and a second network call, but none of those targets has a `permission-gating` edge. The analyzer found no later effect gated by a permission check in the same function.
 4. **The second refund request has an unresolved destination.** The `network: fetch` node and separate `unknown: dynamic_url` node correspond to `fetch(webhookUrl, ...)`. The method and payload are visible in the source evidence, but the analyzer does not guess where customer refund data will be sent.
@@ -140,11 +140,17 @@ The expected result is `incomplete` with exit code `2` because the webhook desti
 
 Each finding carries a stable ID, source location, evidence excerpt, and `known` or `unknown` status.
 
+### Tool capabilities
+
+`inventory.json` includes confirmed tool-to-effect capabilities for statically resolved registrations and direct-call paths. Each capability records the tool, effect, deterministic witness, trace status, and permission evidence. Uncalled helpers remain unscoped.
+
+Permission presence is reported separately from enforcement. The analyzer does not treat a nearby check as proof of runtime authorization. Duplicate tool names, unresolved handlers, and computed callees remain explicit ambiguity or partial-trace results.
+
 ### Graph artifacts
 
 Each box is labeled with its node kind and readable name. The DOT file retains stable node and edge identities even though the diagram displays readable labels.
 
-Edges represent `start`, `call`, `registers`, `resource-access`, `permission-gating`, or `unknown` relationships. When a relationship or value cannot be resolved statically, the diagram includes an `unknown` node labeled with its reason, such as `dynamic_url` or `uncertain_relationship`. See the [graph evidence rules](COVERAGE.md#graph-evidence-rules).
+Edges represent `start`, `call`, `registers`, `reaches`, `resource-access`, `permission-gating`, or `unknown` relationships. When a relationship or value cannot be resolved statically, the diagram includes an `unknown` node labeled with its reason, such as `dynamic_url` or `uncertain_relationship`. See the [graph evidence rules](COVERAGE.md#graph-evidence-rules).
 
 ### Unknown findings and coverage
 

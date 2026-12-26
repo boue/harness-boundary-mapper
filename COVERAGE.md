@@ -93,6 +93,8 @@ Negative examples: authentication-only login; feature flags unrelated to permiss
 - `dynamic_method`
 - `dynamic_command`
 - `unresolved_tsconfig`
+- `unresolved_handler`
+- `ambiguous_tool_registration`
 - `dynamic_state_key`
 - `dynamic_tool_name`
 - `dynamic_entry_target`
@@ -103,6 +105,14 @@ Negative examples: authentication-only login; feature flags unrelated to permiss
 - `file_unreadable`
 - `coverage_skipped`
 
+## Tool reachability and permission evidence
+
+Capability tracing starts at statically named tool registrations and resolves imported, reexported, and inline handlers. It follows direct local and imported function calls across files, including helper cycles. Each confirmed tool-effect pair includes one deterministic witness. Effects in uncalled functions are not attached to a tool.
+
+Dynamic handlers and duplicate registrations of the same public tool name remain ambiguous and produce `unresolved_handler` or `ambiguous_tool_registration`. Computed callees make the affected trace partial without discarding effects confirmed on other paths.
+
+`permission.presence` records checks observed in traced functions. `permission.enforcement` remains `not_established` because source ordering and check presence do not prove runtime authorization. Partial traces use `unknown` where unresolved behavior could change the assessment.
+
 ## Graph evidence rules
 
 Category extractors emit findings only. The graph builder adds an edge only when an evidence rule matches.
@@ -110,6 +120,7 @@ Category extractors emit findings only. The graph builder adds an edge only when
 - **start**: a root entry whose resolved module is a covered source file
 - **call**: a static call or static import to a resolved function or module
 - **registers**: a tool registration in a covered file
+- **reaches**: a registered tool with a statically resolved handler and a direct-call path to a state, network, or process finding
 - **resource-access**: a state, network, or process finding whose enclosing function or file is known
 - **permission-gating**: a permission check and a later resource or tool finding in the same function, with the check span ending before the gated span
 - **unknown**: an unresolved relationship; the missing endpoint is not guessed

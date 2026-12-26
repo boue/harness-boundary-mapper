@@ -1,9 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
+import { FileBindings } from "./bindings.js";
 import { collectCoverage } from "./coverage.js";
 import { extractEntryPoints, extractPackageEntryPoints } from "./extractors/entry-points.js";
 import { extractNetworkCalls } from "./extractors/network.js";
 import { extractPermissionChecks } from "./extractors/permissions.js";
+import { extractProcessExecutions } from "./extractors/process.js";
 import { extractStateAccess } from "./extractors/state.js";
 import { extractToolRegistrations } from "./extractors/tools.js";
 import { extractUnsupportedSyntax } from "./extractors/unsupported.js";
@@ -21,7 +23,7 @@ import type {
   Inventory,
   UnknownFinding,
 } from "./types.js";
-import { AnalyzerAbortError, SCHEMA_VERSION } from "./types.js";
+import { AnalyzerAbortError, PRODUCER_VERSION, RECOGNITION_VERSION, SCHEMA_VERSION } from "./types.js";
 import { assertValidInventory } from "./validate.js";
 
 function repositoryName(packageJson: Record<string, unknown> | undefined, repoRoot: string): string {
@@ -222,6 +224,7 @@ export function analyzeRepository(options: AnalyzeOptions): AnalyzeResult {
     const context: ExtractorContext = {
       repoRoot: loaded.repoRoot,
       sourceFile,
+      bindings: new FileBindings(sourceFile),
       rootFiles,
       packageJson: loaded.packageJson,
     };
@@ -231,6 +234,7 @@ export function analyzeRepository(options: AnalyzeOptions): AnalyzeResult {
       runExtractor("toolRegistrations", context, extractToolRegistrations),
       runExtractor("stateAccesses", context, extractStateAccess),
       runExtractor("networkCalls", context, extractNetworkCalls),
+      runExtractor("processExecutions", context, extractProcessExecutions),
       runExtractor("permissionChecks", context, extractPermissionChecks),
       runExtractor("unsupported", context, extractUnsupportedSyntax),
     ];
@@ -257,6 +261,10 @@ export function analyzeRepository(options: AnalyzeOptions): AnalyzeResult {
     findings.filter((finding) => finding.category === "networkCall"),
     unknowns,
   );
+  const processExecutions = dedupeFindings(
+    findings.filter((finding) => finding.category === "processExecution"),
+    unknowns,
+  );
   const permissionChecks = dedupeFindings(
     findings.filter((finding) => finding.category === "permissionCheck"),
     unknowns,
@@ -272,12 +280,17 @@ export function analyzeRepository(options: AnalyzeOptions): AnalyzeResult {
     toolRegistrations,
     stateAccesses,
     networkCalls,
+    processExecutions,
     permissionChecks,
     unknowns: uniqueUnknowns,
   });
 
   const inventory: Inventory = {
     schemaVersion: SCHEMA_VERSION,
+    analyzer: {
+      producerVersion: PRODUCER_VERSION,
+      recognitionVersion: RECOGNITION_VERSION,
+    },
     status:
       uniqueUnknowns.length > 0 ||
       coverage.report.unresolved.length > 0 ||
@@ -298,6 +311,7 @@ export function analyzeRepository(options: AnalyzeOptions): AnalyzeResult {
     toolRegistrations,
     stateAccesses,
     networkCalls,
+    processExecutions,
     permissionChecks,
     unknowns: uniqueUnknowns,
     diagnostics: dedupeDiagnostics(diagnostics),

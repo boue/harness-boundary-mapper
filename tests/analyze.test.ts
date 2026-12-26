@@ -59,6 +59,20 @@ describe("Harness Boundary Mapper", () => {
     })).toBe(true);
   });
 
+  it("recognizes bound process execution and Axios instances without name-matched false positives", () => {
+    const { inventory } = analyzeFixture("process-agent");
+    expect(inventory.processExecutions).toHaveLength(8);
+    expect(inventory.processExecutions.some((finding) => finding.kind === "exec" && finding.fields.command?.value === "git status")).toBe(true);
+    expect(inventory.processExecutions.some((finding) => finding.kind === "execa")).toBe(true);
+    expect(inventory.processExecutions.some((finding) => finding.fields.command?.value === "git diff")).toBe(true);
+    expect(inventory.processExecutions.some((finding) => finding.fields.command?.value === "not-a-process-effect")).toBe(false);
+    expect(inventory.processExecutions.some((finding) => finding.status === "unknown" && finding.fields.command?.reason === "dynamic_command")).toBe(true);
+    expect(inventory.networkCalls.some((finding) => finding.fields.url?.value === "https://payments.example.com/refunds")).toBe(true);
+    expect(inventory.networkCalls.some((finding) => finding.fields.url?.reason === "dynamic_url")).toBe(true);
+    expect(inventory.graph.nodes.filter((node) => node.kind === "process")).toHaveLength(8);
+    expect(inventorySchemaErrors(inventory)).toEqual([]);
+  });
+
   it("marks dynamic mixed-agent behavior unknown and incomplete", () => {
     const { inventory } = analyzeFixture("mixed-agent");
     expect(inventory.status).toBe("incomplete");

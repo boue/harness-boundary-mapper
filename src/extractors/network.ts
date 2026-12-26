@@ -1,5 +1,6 @@
 import { Node, SyntaxKind, type CallExpression, type ObjectLiteralExpression } from "ts-morph";
 import { calleeName, calleeObjectName, staticString } from "../ast.js";
+import type { AxiosInstanceBinding } from "../bindings.js";
 import { knownField, statusFromFields, unknownField } from "../fields.js";
 import { findingFromNode, makeUnknown, type ExtractorContext, type ExtractorOutput } from "./shared.js";
 
@@ -9,8 +10,7 @@ const GOT_METHODS = new Set(["get", "post", "put", "patch", "delete", "head"]);
 function objectMethod(object: ObjectLiteralExpression | undefined): string | undefined {
   if (!object) return undefined;
   const property = object.getProperty("method");
-  if (!property) return undefined;
-  if (!Node.isPropertyAssignment(property)) return undefined;
+  if (!property || !Node.isPropertyAssignment(property)) return undefined;
   const initializer = property.getInitializer();
   if (!initializer || !Node.isExpression(initializer)) return undefined;
   return staticString(initializer)?.toUpperCase();
@@ -96,80 +96,83 @@ function recordNetwork(
 
 function secondArgObject(call: CallExpression): ObjectLiteralExpression | undefined {
   const argument = call.getArguments()[1];
-  if (argument && Node.isObjectLiteralExpression(argument)) return argument;
-  return undefined;
+  return argument && Node.isObjectLiteralExpression(argument) ? argument : undefined;
 }
 
 function firstArgObject(call: CallExpression): ObjectLiteralExpression | undefined {
   const argument = call.getArguments()[0];
-  if (argument && Node.isObjectLiteralExpression(argument)) return argument;
-  return undefined;
+  return argument && Node.isObjectLiteralExpression(argument) ? argument : undefined;
 }
 
-/**
- * Inventories static HTTP client calls and preserves partial method or URL evidence.
- */
+function staticUrlArgument(call: CallExpression): string | undefined {
+  const argument = call.getArguments()[0];
+  return argument && Node.isExpression(argument) ? staticString(argument) : undefined;
+}
+
+function axiosInstanceUrl(call: CallExpression, binding: AxiosInstanceBinding): string | undefined {
+  const requestUrl = staticUrlArgument(call);
+  if (!requestUrl) return undefined;
+  if (/^[a-z][a-z\d+.-]*:\/\//i.test(requestUrl)) return requestUrl;
+  if (binding.dynamicBaseURL) return undefined;
+  if (!binding.baseURL) return requestUrl;
+  return `${binding.baseURL.replace(/\/+$/, "")}/${requestUrl.replace(/^\/+/, "")}`;
+}
+
 export function extractNetworkCalls(context: ExtractorContext): ExtractorOutput {
   const output: ExtractorOutput = { findings: [], unknowns: [] };
 
   for (const call of context.sourceFile.getDescendantsOfKind(SyntaxKind.CallExpression)) {
-    const methodName = calleeName(call);
-    const objectName = calleeObjectName(call);
-    if (!methodName) continue;
-
-    if (methodName === "fetch" && !objectName) {
-      const urlArg = call.getArguments()[0];
-      const url = urlArg && Node.isExpression(urlArg) ? staticString(urlArg) : undefined;
-      const init = secondArgObject(call);
-      const methodProperty = init?.getProperty("method");
-      const method = objectMethod(init);
-      const methodDynamic = Boolean(methodProperty) && method === undefined;
-      recordNetwork(output, context, call, "fetch", method, url, methodDynamic, url === undefined);
+    const instance = context.bindings.axiosInstance(call);
+    if (instance && AXIOS_METHODS.has(instance.method)) {
+      const method = instance.method === "request" ? objectMethod(secondArgObject(call) ?? firstArgObject(call)) : instance.method.toUpperCase();
+      const url = axiosInstanceUrl(call, instance.binding);
+      recordNetwork(output, context, call, "axios", method, url, instance.method === "request" && !method, url === undefined);
       continue;
     }
 
-    if (objectName === "axios" || methodName === "axios") {
-      if (methodName === "axios") {
-        const urlArg = call.getArguments()[0];
-        const url = urlArg && Node.isExpression(urlArg) ? staticString(urlArg) : objectUrl(firstArgObject(call));
+    const api = context.bindings.resolveCall(call);
+    if (!api) {
+      if (calleeName(call) === "fetch" && !calleeObjectName(call) && !context.bindings.hasImport("fetch")) {
+        const init = secondArgObject(call);
+        const methodProperty = init?.getProperty("method");
+        const method = objectMethod(init);
+        const url = staticUrlArgument(call);
+        recordNetwork(output, context, call, "fetch", method, url, Boolean(methodProperty) && method === undefined, url === undefined);
+      }
+      continue;
+    }
+
+    if (api.module === "axios") {
+      if (api.exportName === "default") {
+        const url = staticUrlArgument(call) ?? objectUrl(firstArgObject(call));
         const method = objectMethod(firstArgObject(call) ?? secondArgObject(call));
         recordNetwork(output, context, call, "axios", method, url, false, url === undefined);
         continue;
       }
-      if (!AXIOS_METHODS.has(methodName)) continue;
-      const urlArg = call.getArguments()[0];
-      const url = urlArg && Node.isExpression(urlArg) ? staticString(urlArg) : undefined;
-      const method = methodName === "request" ? objectMethod(secondArgObject(call) ?? firstArgObject(call)) : methodName.toUpperCase();
-      recordNetwork(output, context, call, "axios", method, url, methodName === "request" && !method, url === undefined);
+      if (!AXIOS_METHODS.has(api.exportName)) continue;
+      const url = staticUrlArgument(call);
+      const method = api.exportName === "request" ? objectMethod(secondArgObject(call) ?? firstArgObject(call)) : api.exportName.toUpperCase();
+      recordNetwork(output, context, call, "axios", method, url, api.exportName === "request" && !method, url === undefined);
       continue;
     }
 
-    if (objectName === "got" || methodName === "got") {
-      const urlArg = call.getArguments()[0];
-      const url = urlArg && Node.isExpression(urlArg) ? staticString(urlArg) : objectUrl(firstArgObject(call));
-      const method = GOT_METHODS.has(methodName) ? methodName.toUpperCase() : objectMethod(secondArgObject(call));
+    if (api.module === "got") {
+      const url = staticUrlArgument(call) ?? objectUrl(firstArgObject(call));
+      const method = GOT_METHODS.has(api.exportName) ? api.exportName.toUpperCase() : objectMethod(secondArgObject(call));
       recordNetwork(output, context, call, "got", method, url, false, url === undefined);
       continue;
     }
 
-    if ((objectName === "http" || objectName === "https") && (methodName === "request" || methodName === "get")) {
-      const urlArg = call.getArguments()[0];
-      const url =
-        urlArg && Node.isExpression(urlArg)
-          ? staticString(urlArg) ?? objectUrl(firstArgObject(call))
-          : undefined;
+    if ((api.module === "http" || api.module === "https") && (api.exportName === "request" || api.exportName === "get")) {
+      const url = staticUrlArgument(call) ?? objectUrl(firstArgObject(call));
       const options = firstArgObject(call) ?? secondArgObject(call);
-      const method = methodName === "get" ? "GET" : objectMethod(options);
-      recordNetwork(output, context, call, objectName, method, url, methodName === "request" && Boolean(options?.getProperty("method")) && !method, url === undefined);
+      const method = api.exportName === "get" ? "GET" : objectMethod(options);
+      recordNetwork(output, context, call, api.module, method, url, api.exportName === "request" && Boolean(options?.getProperty("method")) && !method, url === undefined);
       continue;
     }
 
-    if ((objectName === "undici" || methodName === "request") && (objectName === "undici" || methodName === "request")) {
-      if (objectName !== "undici" && methodName !== "request") continue;
-      if (methodName === "request" && objectName && objectName !== "undici") continue;
-      if (methodName !== "request") continue;
-      const urlArg = call.getArguments()[0];
-      const url = urlArg && Node.isExpression(urlArg) ? staticString(urlArg) : objectUrl(firstArgObject(call));
+    if (api.module === "undici" && api.exportName === "request") {
+      const url = staticUrlArgument(call) ?? objectUrl(firstArgObject(call));
       const method = objectMethod(secondArgObject(call) ?? firstArgObject(call));
       recordNetwork(output, context, call, "undici", method, url, Boolean((secondArgObject(call) ?? firstArgObject(call))?.getProperty("method")) && !method, url === undefined);
     }

@@ -1,11 +1,13 @@
 import type { Node, SourceFile } from "ts-morph";
 import { evidenceOf, locationOf } from "../ast.js";
+import type { FileBindings } from "../bindings.js";
 import { findingId, unknownId } from "../identity.js";
 import type { Finding, FindingCategory, SourceLocation, UnknownFinding, UnknownReason } from "../types.js";
 
 export interface ExtractorContext {
   repoRoot: string;
   sourceFile: SourceFile;
+  bindings: FileBindings;
   rootFiles: Set<string>;
   packageJson: Record<string, unknown> | undefined;
 }

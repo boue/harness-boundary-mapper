@@ -14,6 +14,7 @@ export interface GraphBuildInput {
   toolRegistrations: Finding[];
   stateAccesses: Finding[];
   networkCalls: Finding[];
+  processExecutions: Finding[];
   permissionChecks: Finding[];
   unknowns: UnknownFinding[];
 }
@@ -227,6 +228,7 @@ export function buildGraph(input: GraphBuildInput): Inventory["graph"] {
   const resourceFindings = [
     ...input.stateAccesses.map((finding) => ({ finding, kind: "state" as const })),
     ...input.networkCalls.map((finding) => ({ finding, kind: "network" as const })),
+    ...input.processExecutions.map((finding) => ({ finding, kind: "process" as const })),
   ];
 
   for (const { finding, kind } of resourceFindings) {
@@ -234,11 +236,11 @@ export function buildGraph(input: GraphBuildInput): Inventory["graph"] {
     addNode(nodes, {
       id: resourceNodeId,
       kind,
-      label: finding.fields.url?.value ?? finding.fields.key?.value ?? finding.fields.store?.value ?? finding.symbol ?? kind,
+      label: finding.fields.url?.value ?? finding.fields.command?.value ?? finding.fields.key?.value ?? finding.fields.store?.value ?? finding.symbol ?? kind,
       status: finding.status,
       path: finding.location.path,
       findingId: finding.id,
-      reason: finding.fields.url?.reason ?? finding.fields.key?.reason,
+      reason: finding.fields.url?.reason ?? finding.fields.command?.reason ?? finding.fields.key?.reason,
     });
 
     const file = input.files.find((candidate) => toRepoPath(input.repoRoot, candidate.getFilePath()) === finding.location.path);
@@ -277,7 +279,7 @@ export function buildGraph(input: GraphBuildInput): Inventory["graph"] {
     const file = input.files.find((candidate) => toRepoPath(input.repoRoot, candidate.getFilePath()) === check.location.path);
     if (!file) continue;
     const checkFn = enclosingFunction(file.getDescendantAtPos(check.location.start) ?? file);
-    const gated = [...input.stateAccesses, ...input.networkCalls, ...input.toolRegistrations].filter((finding) => {
+    const gated = [...input.stateAccesses, ...input.networkCalls, ...input.processExecutions, ...input.toolRegistrations].filter((finding) => {
       if (finding.location.path !== check.location.path) return false;
       if (finding.location.start < check.location.end) return false;
       const gatedNode = file.getDescendantAtPos(finding.location.start);
@@ -308,7 +310,13 @@ export function buildGraph(input: GraphBuildInput): Inventory["graph"] {
     }
 
     for (const finding of gated) {
-      const targetKind = finding.category === "toolRegistration" ? "tool" : finding.category === "networkCall" ? "network" : "state";
+      const targetKind = finding.category === "toolRegistration"
+        ? "tool"
+        : finding.category === "networkCall"
+          ? "network"
+          : finding.category === "processExecution"
+            ? "process"
+            : "state";
       const targetId = nodeId({ kind: targetKind, path: finding.location.path, key: finding.id });
       addEdge(edges, {
         id: edgeId({ kind: "permission-gating", from: checkNodeId, to: targetId }),

@@ -69,10 +69,10 @@ export function extractStateAccess(context: ExtractorContext): ExtractorOutput {
     const objectName = calleeObjectName(call);
     if (!method) continue;
 
-    const isFsObject = objectName === "fs" || objectName === "promises" || objectName === "fsp";
-    const isFsBare = !objectName && (FS_READ.has(method) || FS_WRITE.has(method));
-    if ((isFsObject || isFsBare) && (FS_READ.has(method) || FS_WRITE.has(method))) {
-      recordState(output, context, call, "fs", method, firstArgKey(call));
+    const api = context.bindings.resolveCall(call);
+    const fsMethod = api?.module === "fs" ? api.exportName : undefined;
+    if (fsMethod && (FS_READ.has(fsMethod) || FS_WRITE.has(fsMethod))) {
+      recordState(output, context, call, "fs", fsMethod, firstArgKey(call));
       continue;
     }
 

@@ -6,6 +6,7 @@
   "additionalProperties": false,
   "required": [
     "schemaVersion",
+    "analyzer",
     "status",
     "repository",
     "coverage",
@@ -13,13 +14,23 @@
     "toolRegistrations",
     "stateAccesses",
     "networkCalls",
+    "processExecutions",
     "permissionChecks",
     "unknowns",
     "diagnostics",
     "graph"
   ],
   "properties": {
-    "schemaVersion": { "type": "string", "const": "1.0.0" },
+    "schemaVersion": { "type": "string", "const": "2.0.0" },
+    "analyzer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["producerVersion", "recognitionVersion"],
+      "properties": {
+        "producerVersion": { "type": "string" },
+        "recognitionVersion": { "type": "string" }
+      }
+    },
     "status": { "type": "string", "enum": ["complete", "incomplete"] },
     "repository": {
       "type": "object",
@@ -44,6 +55,10 @@
       "items": { "$ref": "#/definitions/finding" }
     },
     "networkCalls": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/finding" }
+    },
+    "processExecutions": {
       "type": "array",
       "items": { "$ref": "#/definitions/finding" }
     },
@@ -109,6 +124,7 @@
         "toolRegistration",
         "stateAccess",
         "networkCall",
+        "processExecution",
         "permissionCheck",
         "coverage",
         "graph"
@@ -233,6 +249,7 @@
             "tool",
             "state",
             "network",
+            "process",
             "permission",
             "unknown"
           ]

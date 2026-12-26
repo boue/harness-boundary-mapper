@@ -1,4 +1,6 @@
-export const SCHEMA_VERSION = "1.0.0";
+export const SCHEMA_VERSION = "2.0.0";
+export const RECOGNITION_VERSION = "ts-core-v1";
+export const PRODUCER_VERSION = "1.0.1";
 
 export const UNKNOWN_REASONS = [
   "dynamic_module_specifier",
@@ -34,6 +36,7 @@ export type FindingCategory =
   | "toolRegistration"
   | "stateAccess"
   | "networkCall"
+  | "processExecution"
   | "permissionCheck"
   | "coverage"
   | "graph";
@@ -46,6 +49,7 @@ export type GraphNodeKind =
   | "tool"
   | "state"
   | "network"
+  | "process"
   | "permission"
   | "unknown";
 
@@ -130,6 +134,10 @@ export interface GraphEdge {
 
 export interface Inventory {
   schemaVersion: typeof SCHEMA_VERSION;
+  analyzer: {
+    producerVersion: string;
+    recognitionVersion: string;
+  };
   status: InventoryStatus;
   repository: {
     name: string;
@@ -140,6 +148,7 @@ export interface Inventory {
   toolRegistrations: Finding[];
   stateAccesses: Finding[];
   networkCalls: Finding[];
+  processExecutions: Finding[];
   permissionChecks: Finding[];
   unknowns: UnknownFinding[];
   diagnostics: Diagnostic[];

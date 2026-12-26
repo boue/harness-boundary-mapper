@@ -6,15 +6,20 @@ import { packageRoot } from "./helpers.ts";
 const skillPath = path.join(packageRoot, "skills", "harness-boundary-mapper", "SKILL.md");
 
 describe("agent skill", () => {
-  it("provides model-invoked triggers and a pinned CLI procedure", () => {
+  it("provides model-invoked triggers and a pinned producer procedure", () => {
     const source = fs.readFileSync(skillPath, "utf8");
     expect(source).toMatch(/^---\nname: harness-boundary-mapper\ndescription: .+\n---/);
     expect(source).not.toContain("disable-model-invocation");
-    expect(source).toContain("npx --yes @boue/harness-boundary-mapper@1.0.1");
-    expect(source).toContain("https://npm.pkg.github.com");
+    expect(source).toContain("72d4b12a651773b4e361f249da1b276ef7a2fe01");
+    expect(source).toContain("node \"$RUNNER/dist/cli.js\"");
+    expect(source).toContain("hbm --version");
+    expect(source).toContain("not run");
     expect(source).toContain("--target /path/to/base-repo");
     expect(source).toContain("--target /path/to/head-repo");
     expect(source).toContain("--policy /path/to/policy.json");
+    expect(source).not.toContain("https://npm.pkg.github.com");
+    expect(source).not.toContain("npx --yes");
+    expect(source).not.toContain("read:packages");
   });
 
   it("covers evidence limits and exhaustive human reporting", () => {

@@ -67,7 +67,7 @@ The diff matches semantic capabilities across formatting and file moves. It dist
 
 ## Agent skill
 
-The included [Harness Boundary Mapper skill](skills/harness-boundary-mapper/SKILL.md) guides coding agents through capability reviews. It triggers on tool-registration, handler, permission, state, network, and process changes. It uses the published CLI or `npx`, interprets evidence and limitations, applies policy files, and produces actionable human summaries.
+The included [Harness Boundary Mapper skill](skills/harness-boundary-mapper/SKILL.md) guides a coding agent through a capability review. It triggers on tool-registration, handler, permission, state, network, and process changes. The agent runs a checkout of this repository, or an `hbm` command already installed at the pinned version. It leaves the project under review unchanged, reads the inventory and the diff, and writes a summary a person can check.
 
 Copy `skills/harness-boundary-mapper` into your agent's skills directory to use it.
 

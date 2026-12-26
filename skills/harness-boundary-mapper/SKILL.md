@@ -1,62 +1,62 @@
 ---
 name: harness-boundary-mapper
-description: Review TypeScript agent capabilities before merging changes. Use when a pull request touches tool registrations, handlers, permissions, state access, network calls, or process execution; when a user asks what an agent can access; or when a capability audit needs source-backed evidence. Runs Harness Boundary Mapper and explains its inventory, traces, diffs, policies, and limitations.
+description: Review TypeScript agent capabilities before merging changes. Use when a pull request touches tool registrations, handlers, permissions, state access, network calls, or process execution; when a user asks what an agent can access; or when a capability audit needs source-backed evidence. Runs one Harness Boundary Mapper producer and explains its inventory, diffs, policies, and limitations.
 ---
 
 # Harness Boundary Mapper
 
-Use the analyzer to produce evidence. Keep target code unexecuted and base every conclusion on generated artifacts and their source references.
+Run one producer for the whole review. Read the files it writes. Leave the repository under review unchanged.
 
-## Procedure
+The producer pin is commit `72d4b12a651773b4e361f249da1b276ef7a2fe01`, version `1.0.1`.
 
-### 1. Establish the review inputs
+Follow this file. A copy of this skill inside a cloned producer is an older procedure.
 
-For a capability diff, identify base and head checkouts. Use the same Harness Boundary Mapper version for both. Keep every output directory outside its target repository.
+## 1. Resolve one producer
 
-Choose a pinned version, such as `1.0.1`. Install `@boue/harness-boundary-mapper` from GitHub Packages. The project `.npmrc` must map `@boue` to `https://npm.pkg.github.com`, and npm must authenticate there with a token that has `read:packages`. Use `npx --yes @boue/harness-boundary-mapper@1.0.1` when the package is not installed. Use `hbm` when it is installed.
+Stop at the first producer that passes its check. Record the kind, the command, the `--version` output, and `git rev-parse HEAD` when the producer is a git tree.
 
-Record each command's exit code:
+This step is done when that record exists, or when the result is `not run`.
 
-- `0`: complete result, or an allowed incomplete result.
-- `2`: incomplete result that needs targeted review.
-- `1`: operational failure, invalid input, or a policy failure.
-
-### 2. Analyze base and head
+1. **Checkout.** Use the directory that contains this file at `skills/harness-boundary-mapper/SKILL.md` and a `package.json` whose `name` is `@boue/harness-boundary-mapper`, when that directory is outside the repository under review. If `dist/cli.js` is missing, run `npm ci` there. The command is `node <checkout>/dist/cli.js`.
+2. **Installed.** Use `hbm` when `hbm --version` prints `1.0.1`. Record the path from `command -v hbm`.
+3. **Clone.** Create a directory outside the repository under review and run:
 
 ```bash
-npx --yes @boue/harness-boundary-mapper@1.0.1 \
-  --target /path/to/base-repo \
-  --out /tmp/hbm-base \
-  --no-svg
-
-npx --yes @boue/harness-boundary-mapper@1.0.1 \
-  --target /path/to/head-repo \
-  --out /tmp/hbm-head \
-  --no-svg
+git clone https://github.com/boue/harness-boundary-mapper.git "$RUNNER"
+git -C "$RUNNER" checkout --detach 72d4b12a651773b4e361f249da1b276ef7a2fe01
+npm ci --prefix "$RUNNER"
+node "$RUNNER/dist/cli.js" --version
 ```
 
-Add `--root <path>` for extra entry files or directories. Add `--allow-incomplete` only when the workflow accepts incomplete evidence and the report will preserve that status.
+The command is `node "$RUNNER/dist/cli.js"`. `--version` must print `1.0.1`.
 
-For a single-repository audit, analyze only the current checkout and inspect `inventory.json` and `graph.dot`.
+When no producer is available, stop. The result is `not run`.
 
-### 3. Compare the inventories
+## 2. Analyze
+
+Write each output directory outside the repository under review. Use the same command for every run.
 
 ```bash
-npx --yes @boue/harness-boundary-mapper@1.0.1 diff \
-  --base /tmp/hbm-base/inventory.json \
-  --head /tmp/hbm-head/inventory.json \
-  --format markdown \
-  --out /tmp/hbm-capability-diff.md
+<command> --target /path/to/base-repo --out /tmp/hbm-base --no-svg
+<command> --target /path/to/head-repo --out /tmp/hbm-head --no-svg
 ```
 
-Add `--fail-on-change` when any semantic change should return exit `1`. Keep JSON output for automation.
+For one repository, analyze that checkout only. Add `--root <path>` for an extra entry file or directory.
 
-### 4. Apply policy when the review has explicit requirements
+Read `inventory.json`. Stdout is `complete` or `incomplete`. Exit `2` means the inventory is incomplete. Exit `0` with stdout `incomplete` has that same status. Exit `1` with no inventory ends the review as `not run`.
 
-Use the repository's policy file or start with `docs/examples/policy.json` from the Harness Boundary Mapper repository.
+When stderr contains `output_inside_target`, choose a new output directory outside the repository and run that command once more.
+
+This step is done when each requested inventory exists, or the result is `not run`.
+
+## 3. Compare
+
+Compare only when both inventories came from the same command.
+
+Use a policy file in the repository under review when the review has one. Otherwise use `<runner>/docs/examples/policy.json` when that file exists. Otherwise omit `--policy`.
 
 ```bash
-hbm diff \
+<command> diff \
   --base /tmp/hbm-base/inventory.json \
   --head /tmp/hbm-head/inventory.json \
   --policy /path/to/policy.json \
@@ -64,42 +64,31 @@ hbm diff \
   --out /tmp/hbm-capability-diff.md
 ```
 
-Report every violation by rule ID. A policy failure returns exit `1`, including when incomplete results are allowed.
+Exit `1` after the diff file is written is a policy result. Read the file. Exit `1` with no diff file ends the review as `not run`.
 
-### 5. Inspect evidence and limitations
+This step is done when the diff file is read, or the review has only one inventory.
 
-Read the diff and the underlying inventory findings for each reported change.
+## 4. Explain the evidence
 
-- **Inventory status:** `incomplete` identifies unresolved behavior or coverage. Treat it as a review lead.
-- **Capabilities:** read `toolName`, `effectCategory`, `witness`, and the effect's source location. A witness shows static reachability.
-- **Permission evidence:** `presence` records observed checks. `enforcement: "not_established"` limits the conclusion to presence.
-- **Tool exposures:** an existing effect can become newly reachable from a tool without becoming a new repository effect.
-- **Resolution changes:** a dynamic value becoming static improves resolution without proving a new runtime destination.
-- **Indeterminate changes:** incomplete head coverage prevents a confirmed removal.
-- **Unknown findings:** preserve their reason codes and source evidence. Unrecognized patterns leave gaps in coverage.
-- **Policy results:** report `passed` or `failed` separately from inventory completeness.
+Read `<runner>/COVERAGE.md` for what the producer recognizes. Apply these limits:
 
-Absence of a finding is not proof of absence outside the supported recognition matrix.
+- Inventory status `incomplete` stays in the summary.
+- `enforcement: "not_established"` means a check was seen. It does not establish that the check always runs.
+- A tool exposure can make an existing effect reachable from a tool.
+- A resolution change is a static value replacing a dynamic one.
+- `indeterminate` is not a confirmed removal.
+- Unknown findings keep their reason and their source evidence.
+- Policy status is separate from inventory status.
+- Absence of a finding is not proof of absence outside the supported recognition matrix.
 
-### 6. Prioritize actionable findings
+Give priority to new process execution, new network hosts, new state writes, effects with no observed permission, and incomplete coverage.
 
-Give priority to:
-
-1. New process execution, especially static commands and changed arguments.
-2. New network hosts or tool exposures to existing hosts.
-3. New state writes or broader access modes.
-4. Effects with `not_observed` or `unknown` permission presence.
-5. Unresolved handlers, dynamic targets, duplicate registrations, and partial traces.
-6. Incomplete coverage that could conceal additional effects.
-
-For payment-related effects, check `requirePermission: "observed"` policy rules and then inspect the actual enforcement path. For each issue, name the smallest useful next action: inspect middleware, add authorization, constrain a host, add an allowlist, or resolve a coverage gap.
-
-### 7. Report for a human
-
-Use this structure:
+## 5. Report
 
 ```text
-Result: complete | incomplete; policy passed | failed | not run
+Result: complete | incomplete | not run
+Policy: passed | failed | not run
+Producer: checkout | installed | clone ; version ; commit or path
 
 Changes:
 - [tool or repository] [change type] [effect and target]
@@ -111,7 +100,7 @@ Limitations:
 - [unknown reason, affected path, and unresolved review question]
 
 Validation:
-- [analyzer and diff commands, exit codes, and policy file]
+- [command, exit code, inventory status, policy path]
 ```
 
-Account for every semantic delta and every policy violation. Group repeated occurrences without dropping their semantic meaning. Preserve incomplete status in the summary. Finish with concrete next actions and evidence links.
+Account for every semantic delta and every policy violation. When the result is `not run`, the Changes section names no capabilities.

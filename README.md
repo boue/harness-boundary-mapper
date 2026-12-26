@@ -291,7 +291,7 @@ Analyze and compare accept repeated `--root <path>` flags. Compare applies that 
 | Diff | `1` | Invalid inputs, policy violations, or semantic changes with `--fail-on-change` |
 | Diff | `2` | Incomplete or indeterminate comparison without `--allow-incomplete` and without a `--fail-on-change` failure |
 | Diff | `0` | Complete comparison, or an allowed incomplete comparison without a `--fail-on-change` failure |
-| Compare | `0`, `1`, `2` | Same meanings as diff. Exit `1` also covers nested directories, an output directory inside either tree, and an aborted analysis |
+| Compare | `0`, `1`, `2` | Same meanings as diff. Exit `1` also covers nested directories, a write into either tree, and an aborted analysis |
 
 ### Open-source validation
 

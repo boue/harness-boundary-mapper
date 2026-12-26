@@ -230,6 +230,65 @@ describe("compare", () => {
     expect(fs.existsSync(path.join(policyOut, "base", "inventory.json"))).toBe(false);
   });
 
+  it("rejects a write into either tree before it changes that tree", () => {
+    const outputDir = makeTempDir("hbm-compare-write-");
+    const head = path.join(outputDir, "base");
+    fs.cpSync(fixturePath("static-agent"), head, { recursive: true });
+    const before = snapshotTree(head);
+    expect(runCli([
+      "compare",
+      "--base-dir",
+      fixturePath("static-agent"),
+      "--head-dir",
+      head,
+      "--out",
+      outputDir,
+      "--no-svg",
+    ])).toBe(1);
+    expect(snapshotTree(head)).toEqual(before);
+    expect(fs.existsSync(path.join(outputDir, "compare.json"))).toBe(false);
+    expect(fs.existsSync(path.join(head, "inventory.json"))).toBe(false);
+
+    const parent = makeTempDir("hbm-compare-symlink-");
+    const target = path.join(parent, "tree");
+    fs.cpSync(fixturePath("static-agent"), target, { recursive: true });
+    const inside = path.join(target, "nested-out");
+    fs.mkdirSync(inside);
+    const linked = path.join(parent, "out-link");
+    fs.symlinkSync(inside, linked);
+    const linkedBefore = snapshotTree(target);
+    expect(runCli([
+      "compare",
+      "--base-dir",
+      target,
+      "--head-dir",
+      target,
+      "--out",
+      linked,
+      "--no-svg",
+    ])).toBe(1);
+    expect(snapshotTree(target)).toEqual(linkedBefore);
+
+    const danglingParent = makeTempDir("hbm-compare-dangling-");
+    const danglingTarget = path.join(danglingParent, "tree");
+    fs.cpSync(fixturePath("static-agent"), danglingTarget, { recursive: true });
+    const dangling = path.join(danglingParent, "out-link");
+    fs.symlinkSync(path.join(danglingTarget, "missing-out"), dangling);
+    const danglingBefore = snapshotTree(danglingTarget);
+    expect(runCli([
+      "compare",
+      "--base-dir",
+      danglingTarget,
+      "--head-dir",
+      danglingTarget,
+      "--out",
+      dangling,
+      "--no-svg",
+    ])).toBe(1);
+    expect(snapshotTree(danglingTarget)).toEqual(danglingBefore);
+    expect(fs.existsSync(path.join(danglingTarget, "missing-out"))).toBe(false);
+  });
+
   it("does not execute the target agent runtime", () => {
     const sentinel = path.join(fixturePath("no-exec-agent"), "EXECUTED");
     if (fs.existsSync(sentinel)) fs.unlinkSync(sentinel);

@@ -36,12 +36,56 @@ export interface CompareResult {
 
 const FINISHED_FILES = ["compare.json", "capability-diff.json", "capability-diff.md"] as const;
 
+/** Follows links, including a missing final segment, because mkdir writes through them. */
+function canonicalPath(filePath: string): string {
+  const pending: string[] = [];
+  let current = path.resolve(filePath);
+  const seen = new Set<string>();
+  while (!seen.has(current)) {
+    seen.add(current);
+    let stats: fs.Stats | undefined;
+    try {
+      stats = fs.lstatSync(current);
+    } catch {
+      const parent = path.dirname(current);
+      if (parent === current) return path.join(current, ...pending);
+      pending.unshift(path.basename(current));
+      current = parent;
+      continue;
+    }
+    if (stats.isSymbolicLink()) {
+      current = path.resolve(path.dirname(current), fs.readlinkSync(current));
+      continue;
+    }
+    try {
+      return path.join(fs.realpathSync(current), ...pending);
+    } catch {
+      return path.join(current, ...pending);
+    }
+  }
+  return path.join(current, ...pending);
+}
+
+function pathsOverlap(left: string, right: string): boolean {
+  const canonicalLeft = canonicalPath(left);
+  const canonicalRight = canonicalPath(right);
+  return isInsideRepo(canonicalLeft, canonicalRight) || isInsideRepo(canonicalRight, canonicalLeft);
+}
+
 function assertSeparateTrees(basePath: string, headPath: string, outputDir: string): void {
-  if (basePath !== headPath && (isInsideRepo(basePath, headPath) || isInsideRepo(headPath, basePath))) {
+  if (basePath !== headPath && pathsOverlap(basePath, headPath)) {
     throw new AnalyzerAbortError("nested_targets", `Compare targets must be separate directories: ${basePath} and ${headPath}`);
   }
-  if (isInsideRepo(basePath, outputDir) || isInsideRepo(headPath, outputDir)) {
-    throw new AnalyzerAbortError("output_inside_target", `Output directory must be outside both compared repositories: ${outputDir}`);
+  const targets = [basePath, headPath];
+  for (const target of targets) {
+    if (isInsideRepo(canonicalPath(target), canonicalPath(outputDir))) {
+      throw new AnalyzerAbortError("output_inside_target", `Output directory must be outside both compared repositories: ${outputDir}`);
+    }
+  }
+  for (const writeDir of [path.join(outputDir, "base"), path.join(outputDir, "head")]) {
+    if (targets.some((target) => pathsOverlap(target, writeDir))) {
+      throw new AnalyzerAbortError("output_inside_target", `Output directory must be outside both compared repositories: ${outputDir}`);
+    }
   }
 }
 

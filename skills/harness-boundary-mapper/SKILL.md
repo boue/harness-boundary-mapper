@@ -1,6 +1,6 @@
 ---
 name: harness-boundary-mapper
-description: Review TypeScript agent capabilities before merging changes. Use when a pull request touches tool registrations, handlers, permissions, state access, network calls, or process execution; when a user asks what an agent can access; or when a capability audit needs source-backed evidence. Runs one Harness Boundary Mapper producer and explains its inventory, diffs, policies, and limitations.
+description: Review TypeScript agent capabilities before merging changes. Use when a pull request touches tool registrations, handlers, permissions, state access, network calls, or process execution; when a pull request is compared with its base branch; when a user asks what an agent can access; or when a capability audit needs source-backed evidence. Runs one Harness Boundary Mapper producer and explains its inventory, diffs, policies, and limitations.
 ---
 
 # Harness Boundary Mapper
@@ -32,9 +32,49 @@ The command is `node "$RUNNER/dist/cli.js"`. `--version` must print `1.0.1`.
 
 When no producer is available, stop. The result is `not run`.
 
-## 2. Analyze
+## 2. Resolve the two trees
 
-Write each output directory outside the repository under review. Use the same command for every run.
+This step is done when the base directory and the head directory are ready, or the comparison result is `not run`.
+
+When the review already has two directories, those directories are the two targets. Record `directories`.
+
+When the review is one checkout and the user asks for a pull request against its base branch:
+
+1. Use the base ref the user names. When the user says "the base branch" and names no ref, set `BASE_REF` to `@{upstream}` when this command exits 0. Otherwise stop. The comparison result is `not run`.
+
+```bash
+git -C "$REPO" rev-parse --verify --end-of-options '@{upstream}'
+```
+
+2. Resolve both refs to commits that are already local:
+
+```bash
+BASE_TIP=$(git -C "$REPO" rev-parse --verify --end-of-options "$BASE_REF^{commit}")
+HEAD_COMMIT=$(git -C "$REPO" rev-parse --verify --end-of-options "$HEAD_REF^{commit}")
+COMPARED_BASE=$(git -C "$REPO" merge-base "$BASE_TIP" "$HEAD_COMMIT")
+```
+
+3. Create two empty directories outside the checkout. Extract the compared base and the head commit:
+
+```bash
+set -o pipefail
+git -C "$REPO" archive --format=tar "$COMPARED_BASE" | tar -x -C "$BASE_REPO"
+git -C "$REPO" archive --format=tar "$HEAD_COMMIT" | tar -x -C "$HEAD_REPO"
+```
+
+Record `archive`, `COMPARED_BASE`, and `HEAD_COMMIT`.
+
+When the user asks to include uncommitted files, the head target is the live checkout and the base target is the archive of `COMPARED_BASE`. Record `live`. The report says the two trees differ in kind.
+
+The tree commands are `git rev-parse`, `git merge-base`, and `git archive`. The checkout stays unchanged.
+
+A failed resolve, a failed `merge-base`, or a failed archive ends the comparison as `not run`. The Changes section names no pull-request capabilities. Analysis of that single checkout is a separate result.
+
+Pass the two directories to the next step as `/path/to/base-repo` and `/path/to/head-repo`.
+
+## 3. Analyze
+
+Write each output directory outside the repository under review and outside both trees. Use the same command for every run. Repeat each `--root` on both runs, or pass `--root` on neither. For a pull-request comparison, leave `--allow-incomplete` off so exit `2` stays visible.
 
 ```bash
 <command> --target /path/to/base-repo --out /tmp/hbm-base --no-svg
@@ -49,7 +89,7 @@ When stderr contains `output_inside_target`, choose a new output directory outsi
 
 This step is done when each requested inventory exists, or the result is `not run`.
 
-## 3. Compare
+## 4. Compare
 
 Compare only when both inventories came from the same command.
 
@@ -68,7 +108,7 @@ Exit `1` after the diff file is written is a policy result. Read the file. Exit 
 
 This step is done when the diff file is read, or the review has only one inventory.
 
-## 4. Explain the evidence
+## 5. Explain the evidence
 
 Read `<runner>/COVERAGE.md` for what the producer recognizes. Apply these limits:
 
@@ -80,15 +120,17 @@ Read `<runner>/COVERAGE.md` for what the producer recognizes. Apply these limits
 - Unknown findings keep their reason and their source evidence.
 - Policy status is separate from inventory status.
 - Absence of a finding is not proof of absence outside the supported recognition matrix.
+- "No semantic capability changes." with status `incomplete` is not a capability-neutral pull request.
 
 Give priority to new process execution, new network hosts, new state writes, effects with no observed permission, and incomplete coverage.
 
-## 5. Report
+## 6. Report
 
 ```text
 Result: complete | incomplete | not run
 Policy: passed | failed | not run
 Producer: checkout | installed | clone ; version ; commit or path
+Trees: [base commit or directory] [head commit or directory] [directories | archive | live]
 
 Changes:
 - [tool or repository] [change type] [effect and target]
@@ -102,5 +144,7 @@ Limitations:
 Validation:
 - [command, exit code, inventory status, policy path]
 ```
+
+When the trees are `archive` or `live`, the Limitations section names `export-ignore`, `export-subst`, Git LFS pointer text, missing submodules, and absent `node_modules`. When `archive` is recorded and `git status --porcelain` is non-empty, say that uncommitted files were left out.
 
 Account for every semantic delta and every policy violation. When the result is `not run`, the Changes section names no capabilities.

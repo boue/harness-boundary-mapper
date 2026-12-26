@@ -20,6 +20,17 @@ describe("agent skill", () => {
     expect(source).not.toContain("https://npm.pkg.github.com");
     expect(source).not.toContain("npx --yes");
     expect(source).not.toContain("read:packages");
+    expect(source).toContain("git -C \"$REPO\" merge-base");
+    expect(source).toContain("git -C \"$REPO\" archive --format=tar");
+    expect(source).toContain("set -o pipefail");
+    expect(source).toContain("@{upstream}");
+    expect(source).toContain("export-ignore");
+    expect(source).toContain("export-subst");
+    expect(source).not.toContain("git fetch");
+    expect(source).not.toContain("git worktree");
+    expect(source).not.toContain("git submodule");
+    expect(source).not.toContain("git lfs");
+    expect(source).not.toContain("compare --base-dir");
   });
 
   it("covers evidence limits and exhaustive human reporting", () => {
@@ -27,6 +38,9 @@ describe("agent skill", () => {
     expect(source).toContain("Absence of a finding is not proof of absence");
     expect(source).toContain("enforcement: \"not_established\"");
     expect(source).toContain("Account for every semantic delta and every policy violation.");
+    expect(source).toContain("No semantic capability changes.");
+    expect(source).toContain("[directories | archive | live]");
+    expect(source).toContain("uncommitted files were left out");
     expect(fs.existsSync(path.join(packageRoot, "docs", "examples", "policy.json"))).toBe(true);
   });
 });

@@ -40,6 +40,20 @@ The analyzer writes only to `--out`, which must be outside the target repository
 
 A complete run exits with `0`. An incomplete map exits with `2` so unresolved behavior can be reviewed instead of passing silently. See [Exit codes](#exit-codes).
 
+### 4. Compare two inventories
+
+Analyze base and head with the same recognizer, then compare their artifacts:
+
+```bash
+hbm diff \
+  --base /tmp/hbm-base/inventory.json \
+  --head /tmp/hbm-head/inventory.json \
+  --format markdown \
+  --out /tmp/capability-diff.md
+```
+
+The diff matches semantic capabilities across formatting and file moves. It distinguishes tool-exposure changes from effects that only exist elsewhere in the repository. JSON is the automation contract; Markdown is a review rendering.
+
 ## Why Harness Boundary Mapper exists
 
 Agentic projects connect model-driven decisions to tools that can read files, change state, and call external services. Those capabilities are often spread across bootstrap code, registrations, handlers, and middleware, making the agent's effective boundary difficult to review.
@@ -139,6 +153,18 @@ The expected result is `incomplete` with exit code `2` because the webhook desti
 | Permission checks | `authorize`, `checkPermission`, `requirePermission`, `can`, `assertPermission`, permission-literal guards, and authorization middleware identifiers |
 
 Each finding carries a stable ID, source location, evidence excerpt, and `known` or `unknown` status.
+
+### Capability diffs
+
+`hbm diff` validates two `2.0.0` inventories and requires matching `recognitionVersion` values. Regenerate legacy baselines and analyze both revisions with the same recognizer.
+
+Semantic identity excludes source paths, offsets, excerpts, and occurrence IDs. Changes are classified as `added`, `removed`, `changed`, `resolution-changed`, or `indeterminate`. An existing effect newly reachable from a tool is a tool-exposure addition; an uncalled helper effect is only a repository-effect addition. Duplicate occurrences of an existing capability do not create a new capability.
+
+Incomplete inputs remain visible in the diff. Confirmed additions and uniquely matched target changes are preserved, while an unpaired disappearance under incomplete head coverage is `indeterminate`. A dynamic destination becoming static is a resolution change rather than proof of a new runtime host.
+
+Diff exit codes are `0` for a completed comparison, `2` for an incomplete or indeterminate comparison, and `1` for invalid or incompatible inputs. Capability changes do not force failure by themselves; policy thresholds are a separate concern.
+
+The JSON contract is available at `schema/capability-diff.schema.json`.
 
 ### Tool capabilities
 

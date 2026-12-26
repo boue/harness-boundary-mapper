@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
 import { Ajv } from "ajv";
+import { assertValidInventory } from "./validate.js";
 import { AnalyzerAbortError, type Finding, type Inventory, type ResolvedField, type ToolCapability } from "./types.js";
 
 export const DIFF_SCHEMA_VERSION = "1.0.0";
@@ -94,7 +95,7 @@ function effectOf(finding: Finding): SemanticEffect {
     effect.arguments = finding.fields.arguments;
     effect.shell = finding.fields.shell;
   }
-  if (target.status === "unknown") {
+  if ([operation, target, effect.arguments, effect.shell].some((field) => field?.status === "unknown")) {
     effect.fingerprint = createHash("sha256")
       .update(finding.evidence.replace(/\s+/g, " ").trim())
       .digest("hex")
@@ -192,7 +193,7 @@ function sameSubject(delta: CapabilityDelta, candidate: CapabilityDelta): boolea
   return delta.kind === candidate.kind &&
     delta.toolName === candidate.toolName &&
     delta.base?.effect.category === candidate.head?.effect.category &&
-    delta.base?.effect.operation.value === candidate.head?.effect.operation.value;
+    JSON.stringify(delta.base?.effect.operation) === JSON.stringify(candidate.head?.effect.operation);
 }
 
 function pairTargetChanges(
@@ -226,6 +227,8 @@ export function diffInventories(base: Inventory, head: Inventory): CapabilityDif
   if (base.schemaVersion !== "2.0.0" || head.schemaVersion !== "2.0.0") {
     throw new AnalyzerAbortError("unsupported_inventory_schema", "Semantic diff requires two 2.0.0 inventories; regenerate the baseline and head.");
   }
+  assertValidInventory(base);
+  assertValidInventory(head);
   if (base.analyzer.recognitionVersion !== head.analyzer.recognitionVersion) {
     throw new AnalyzerAbortError("incompatible_inventories", "Semantic diff requires matching recognition versions; analyze base and head with the same recognizer.");
   }

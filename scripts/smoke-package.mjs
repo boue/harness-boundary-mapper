@@ -84,10 +84,11 @@ try {
       "--input-type=module",
       "-e",
       `import { createRequire } from "node:module";
-import { analyzeRepository, SCHEMA_VERSION } from "harness-boundary-mapper";
+import { analyzeRepository, diffInventories, SCHEMA_VERSION } from "harness-boundary-mapper";
 const require = createRequire(process.cwd() + "/package.json");
 const schema = require("harness-boundary-mapper/schema/inventory.schema.json");
-if (typeof analyzeRepository !== "function" || SCHEMA_VERSION !== "2.0.0" || !schema.$id.includes("boue/harness-boundary-mapper")) {
+const diffSchema = require("harness-boundary-mapper/schema/capability-diff.schema.json");
+if (typeof analyzeRepository !== "function" || typeof diffInventories !== "function" || SCHEMA_VERSION !== "2.0.0" || !schema.$id.includes("boue/harness-boundary-mapper") || !diffSchema.$id.includes("boue/harness-boundary-mapper")) {
   throw new Error("Package exports failed smoke verification");
 }`,
     ],

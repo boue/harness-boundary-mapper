@@ -81,6 +81,24 @@ describe("capability diff", () => {
     expect(changes.some((change) => change.kind === "tool-exposure" && change.head?.effect.target.value === "https://customer-ops.example.com/hooks/refunds")).toBe(true);
   });
 
+  it("aggregates duplicate occurrences of an existing capability", () => {
+    const base = analyzeFixture("customer-ops-agent").inventory;
+    const head = analyzeCustomerCopy((directory) => {
+      editHandlers(directory, (source) => source.replace(/\n}\s*$/, '\n  await fetch("https://payments.example.com/v1/refunds", { method: "POST" });\n}\n'));
+    });
+    expect(diffInventories(base, head).changes).toEqual([]);
+  });
+
+  it("marks unpaired disappearances indeterminate when head analysis is incomplete", () => {
+    const base = analyzeFixture("customer-ops-agent").inventory;
+    const head = analyzeCustomerCopy((directory) => {
+      editHandlers(directory, (source) => source.replace(/  return fetch\("https:\/\/crm\.example\.com\/v1\/orders\/lookup", \{\n    method: "POST",\n    body: JSON\.stringify\(\{ orderId \}\),\n  \}\);/, "  return undefined;"));
+    });
+    const diff = diffInventories(base, head);
+    expect(diff.changes.some((change) => change.change === "indeterminate" && change.kind === "tool-exposure")).toBe(true);
+    expect(diff.changes.some((change) => change.change === "indeterminate" && change.kind === "repository-effect")).toBe(true);
+  });
+
   it("writes a Markdown diff and returns the incomplete comparison exit code", () => {
     const { jsonPath } = analyzeFixture("customer-ops-agent");
     const output = path.join(makeTempDir("hbm-diff-cli-"), "diff.md");
@@ -93,6 +111,14 @@ describe("capability diff", () => {
     const output = path.join(makeTempDir("hbm-diff-cli-complete-"), "diff.json");
     expect(runCli(["diff", "--base", jsonPath, "--head", jsonPath, "--out", output])).toBe(0);
     expect(JSON.parse(fs.readFileSync(output, "utf8")).status).toBe("complete");
+  });
+
+  it("rejects legacy inventories and invalid CLI formats", () => {
+    const base = analyzeFixture("static-agent");
+    const legacy = structuredClone(base.inventory);
+    Object.assign(legacy, { schemaVersion: "1.0.0" });
+    expect(() => diffInventories(legacy, base.inventory)).toThrowError(/regenerate the baseline and head/);
+    expect(runCli(["diff", "--base", base.jsonPath, "--head", base.jsonPath, "--format", "yaml"])).toBe(1);
   });
 
   it("rejects inventories produced by incompatible recognizers", () => {

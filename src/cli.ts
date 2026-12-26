@@ -40,6 +40,7 @@ interface DiffCliOptions {
   head?: string;
   output?: string;
   format: "json" | "markdown";
+  invalidFormat?: string;
 }
 
 function parseDiffArgs(argv: string[]): DiffCliOptions {
@@ -56,8 +57,9 @@ function parseDiffArgs(argv: string[]): DiffCliOptions {
     } else if ((token === "--out" || token === "-o") && next) {
       options.output = next;
       index += 1;
-    } else if (token === "--format" && (next === "json" || next === "markdown")) {
-      options.format = next;
+    } else if (token === "--format" && next) {
+      if (next === "json" || next === "markdown") options.format = next;
+      else options.invalidFormat = next;
       index += 1;
     }
   }
@@ -70,7 +72,7 @@ function readInventory(filePath: string): Inventory {
 
 function runDiffCli(argv: string[]): number {
   const options = parseDiffArgs(argv);
-  if (!options.base || !options.head) {
+  if (!options.base || !options.head || options.invalidFormat) {
     printUsage();
     return 1;
   }

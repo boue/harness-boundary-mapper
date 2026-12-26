@@ -125,6 +125,14 @@ Category extractors emit findings only. The graph builder adds an edge only when
 - **permission-gating**: a permission check and a later resource or tool finding in the same function, with the check span ending before the gated span
 - **unknown**: an unresolved relationship; the missing endpoint is not guessed
 
+## Semantic capability diff
+
+`hbm diff --base <inventory.json> --head <inventory.json>` compares validated `2.0.0` inventories with matching recognition versions. Occurrence IDs remain source evidence; semantic keys instead use the public tool, effect category, operation, conservatively normalized target, and relevant process or store fields.
+
+Tool-exposure changes are distinct from repository-effect changes. Exact semantic matches tolerate source movement and duplicate occurrences. Unique target replacements are `changed`, known-to-dynamic or dynamic-to-known transitions are `resolution-changed`, and ambiguous or unsupported pairings remain separate additions/removals. Unpaired disappearances under incomplete head coverage are `indeterminate`.
+
+A successful comparison exits `0` even when capabilities change. Incomplete inputs or indeterminate results exit `2`; invalid, unreadable, or incompatible inputs exit `1`. JSON and Markdown contain the same comparison semantics, and `schema/capability-diff.schema.json` defines the JSON contract.
+
 ## Identity and ordering
 
 Paths are repository-relative POSIX paths. Finding ids are derived from category, path, span, kind, and evidence. Two runs on the same repository emit identical JSON and DOT.

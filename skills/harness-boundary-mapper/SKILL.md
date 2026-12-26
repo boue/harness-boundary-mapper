@@ -34,17 +34,15 @@ When no producer is available, stop. The result is `not run`.
 
 ## 2. Resolve the two trees
 
+Do this step only when the user asks to compare two trees, or a pull request with its base. A review of one directory skips this step and continues at step 3.
+
 This step is done when the base directory and the head directory are ready, or the comparison result is `not run`.
 
 When the review already has two directories, those directories are the two targets. Record `directories`.
 
 When the review is one checkout and the user asks for a pull request against its base branch:
 
-1. Use the base ref the user names. When the user says "the base branch" and names no ref, set `BASE_REF` to `@{upstream}` when this command exits 0. Otherwise stop. The comparison result is `not run`.
-
-```bash
-git -C "$REPO" rev-parse --verify --end-of-options '@{upstream}'
-```
+1. Set `BASE_REF` to the base ref the user names. When the user names no base ref, stop. The comparison result is `not run`.
 
 2. Set `HEAD_REF` to the head ref the user names. When the user names no head ref, set `HEAD_REF` to `HEAD`. Resolve both refs to commits that are already local:
 
@@ -64,11 +62,17 @@ git -C "$REPO" archive --format=tar "$HEAD_COMMIT" | tar -x -C "$HEAD_REPO"
 
 Record `archive`, `COMPARED_BASE`, and `HEAD_COMMIT`.
 
-When the user asks to include uncommitted files, the head target is the live checkout and the base target is the archive of `COMPARED_BASE`. Record `live`. The report says the two trees differ in kind.
+When the user asks to include uncommitted files, use the live checkout as the head target only when `HEAD_COMMIT` equals this commit:
+
+```bash
+git -C "$REPO" rev-parse --verify --end-of-options HEAD
+```
+
+The base target is the archive of `COMPARED_BASE`. Record `live`. The report says the two trees differ in kind. When `HEAD_COMMIT` is a different commit, stop. The comparison result is `not run`.
 
 The tree commands are `git rev-parse`, `git merge-base`, and `git archive`. The checkout stays unchanged.
 
-A failed resolve, a failed `merge-base`, or a failed archive ends the comparison as `not run`. The Changes section names no pull-request capabilities. Analysis of that single checkout is a separate result.
+A failed resolve, a failed `merge-base`, or a failed archive ends the comparison as `not run`. The Changes section names no pull-request capabilities. A one-directory analysis, when the user also asked for it, is a separate result.
 
 Pass the two directories to the next step as `/path/to/base-repo` and `/path/to/head-repo`.
 
@@ -145,6 +149,6 @@ Validation:
 - [command, exit code, inventory status, policy path]
 ```
 
-When the trees are `archive` or `live`, the Limitations section names `export-ignore`, `export-subst`, Git LFS pointer text, missing submodules, and absent `node_modules`. When `archive` is recorded and `git status --porcelain` is non-empty, say that uncommitted files were left out.
+When the trees are `archive` or `live`, the Limitations section names `export-ignore`, `export-subst`, Git LFS pointer text, missing submodules, and absent `node_modules`. When `archive` is recorded and `git -C "$REPO" status --porcelain` is non-empty, say that uncommitted files were left out.
 
-Account for every semantic delta and every policy violation. When the result is `not run`, the Changes section names no capabilities.
+Account for every semantic delta and every policy violation. When the result is `not run` because no producer is available, or because a requested comparison did not resolve, the Changes section names no capabilities. A separate one-directory result keeps its own findings.

@@ -20,11 +20,15 @@ describe("agent skill", () => {
     expect(source).not.toContain("https://npm.pkg.github.com");
     expect(source).not.toContain("npx --yes");
     expect(source).not.toContain("read:packages");
+    expect(source).toContain("skips this step");
     expect(source).toContain("set `HEAD_REF` to `HEAD`");
+    expect(source).toContain("names no base ref");
+    expect(source).toContain("only when `HEAD_COMMIT` equals");
     expect(source).toContain("git -C \"$REPO\" merge-base");
     expect(source).toContain("git -C \"$REPO\" archive --format=tar");
+    expect(source).toContain("git -C \"$REPO\" status --porcelain");
     expect(source).toContain("set -o pipefail");
-    expect(source).toContain("@{upstream}");
+    expect(source).not.toContain("@{upstream}");
     expect(source).toContain("export-ignore");
     expect(source).toContain("export-subst");
     expect(source).not.toContain("git fetch");

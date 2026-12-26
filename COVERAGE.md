@@ -133,6 +133,12 @@ Tool-exposure changes are distinct from repository-effect changes. Exact semanti
 
 A successful comparison exits `0` even when capabilities change unless `--fail-on-change` is set. Incomplete inputs or indeterminate results exit `2` unless `--allow-incomplete` is set; invalid, unreadable, or incompatible inputs exit `1`. A `--fail-on-change` failure takes precedence over the incomplete-result exit. JSON and Markdown contain the same comparison semantics, and `schema/capability-diff.schema.json` defines the JSON contract.
 
+## Policy rules
+
+`hbm diff --policy <file>` evaluates versioned JSON rules against capability deltas. Rules can select additions or all forward changes, exposure kind, effect category, a case-sensitive target substring, and observed permission presence. Unchanged inventory entries are outside policy scope.
+
+Violations are included in JSON and Markdown and return exit `1`, including when incomplete results are allowed. Invalid policy documents return exit `1`. `schema/policy.schema.json` defines the input contract, and `docs/examples/policy.json` demonstrates process and payment rules.
+
 ## Identity and ordering
 
 Paths are repository-relative POSIX paths. Finding ids are derived from category, path, span, kind, and evidence. Two runs on the same repository emit identical JSON and DOT.

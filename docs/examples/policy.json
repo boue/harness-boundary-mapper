@@ -1,0 +1,20 @@
+{
+  "version": "1.0.0",
+  "rules": [
+    {
+      "id": "no-new-process-execution",
+      "message": "New process execution requires review",
+      "change": "added",
+      "effectCategory": "processExecution"
+    },
+    {
+      "id": "payment-requires-permission",
+      "message": "Payment effects require permission evidence",
+      "change": "any",
+      "kind": "tool-exposure",
+      "effectCategory": "networkCall",
+      "targetIncludes": "payments",
+      "requirePermission": "observed"
+    }
+  ]
+}

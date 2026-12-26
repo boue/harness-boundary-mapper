@@ -74,10 +74,13 @@ try {
     process.platform === "win32" ? "hbm.cmd" : "hbm",
   );
   const diffPath = path.join(tempRoot, "capability-diff.json");
-  run(hbmExecutable, ["diff", "--base", path.join(outputDir, "inventory.json"), "--head", path.join(outputDir, "inventory.json"), "--out", diffPath], {
+  const policyPath = path.join(tempRoot, "policy.json");
+  fs.writeFileSync(policyPath, JSON.stringify({ version: "1.0.0", rules: [] }));
+  run(hbmExecutable, ["diff", "--base", path.join(outputDir, "inventory.json"), "--head", path.join(outputDir, "inventory.json"), "--out", diffPath, "--policy", policyPath], {
     cwd: consumerDir,
   });
-  if (JSON.parse(fs.readFileSync(diffPath, "utf8")).status !== "complete") {
+  const diff = JSON.parse(fs.readFileSync(diffPath, "utf8"));
+  if (diff.status !== "complete" || diff.policy?.status !== "passed") {
     throw new Error("Packed hbm diff alias produced an invalid comparison");
   }
 
@@ -91,7 +94,8 @@ import { analyzeRepository, diffInventories, SCHEMA_VERSION } from "harness-boun
 const require = createRequire(process.cwd() + "/package.json");
 const schema = require("harness-boundary-mapper/schema/inventory.schema.json");
 const diffSchema = require("harness-boundary-mapper/schema/capability-diff.schema.json");
-if (typeof analyzeRepository !== "function" || typeof diffInventories !== "function" || SCHEMA_VERSION !== "2.0.0" || !schema.$id.includes("boue/harness-boundary-mapper") || !diffSchema.$id.includes("boue/harness-boundary-mapper")) {
+const policySchema = require("harness-boundary-mapper/schema/policy.schema.json");
+if (typeof analyzeRepository !== "function" || typeof diffInventories !== "function" || SCHEMA_VERSION !== "2.0.0" || !schema.$id.includes("boue/harness-boundary-mapper") || !diffSchema.$id.includes("boue/harness-boundary-mapper") || !policySchema.$id.includes("boue/harness-boundary-mapper")) {
   throw new Error("Package exports failed smoke verification");
 }`,
     ],

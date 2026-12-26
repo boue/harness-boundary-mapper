@@ -170,6 +170,54 @@ Diff exit codes are `0` for a completed comparison, `2` for an incomplete or ind
 
 The JSON contract is available at `schema/capability-diff.schema.json`.
 
+### Policy files
+
+Pass `--policy <file>` to `hbm diff` to fail only when a rule matches a capability change:
+
+```bash
+hbm diff \
+  --base /tmp/hbm-base/inventory.json \
+  --head /tmp/hbm-head/inventory.json \
+  --policy docs/examples/policy.json \
+  --format markdown
+```
+
+The included [example policy](docs/examples/policy.json) rejects new process execution and changed payment exposures without permission evidence:
+
+```json
+{
+  "version": "1.0.0",
+  "rules": [
+    {
+      "id": "no-new-process-execution",
+      "change": "added",
+      "effectCategory": "processExecution"
+    },
+    {
+      "id": "payment-requires-permission",
+      "change": "any",
+      "kind": "tool-exposure",
+      "effectCategory": "networkCall",
+      "targetIncludes": "payments",
+      "requirePermission": "observed"
+    }
+  ]
+}
+```
+
+Rules support these conditions:
+
+| Field | Meaning |
+| --- | --- |
+| `change` | `added` matches additions only. `any` matches additions, changes, and resolution changes |
+| `kind` | Optional `tool-exposure` or `repository-effect` filter |
+| `effectCategory` | Optional `processExecution`, `networkCall`, or `stateAccess` filter |
+| `targetIncludes` | Optional case-sensitive substring of the resolved target |
+| `requirePermission` | Require `observed` permission presence for the changed exposure |
+| `message` | Optional explanation included with a violation |
+
+Policies evaluate diff changes, not unchanged inventory entries. JSON results include `policy.status` and violation details. Markdown includes a Policy section. A policy violation returns exit `1`, even with `--allow-incomplete`. The policy-file contract is available at `schema/policy.schema.json`.
+
 ### Tool capabilities
 
 `inventory.json` includes confirmed tool-to-effect capabilities for statically resolved registrations and direct-call paths, including namespace-property handlers and calls. Each capability records the tool, effect, deterministic witness, trace status, and permission evidence. Uncalled helpers remain unscoped.
@@ -197,6 +245,7 @@ Read [COVERAGE.md](COVERAGE.md) for roots, traversal, exclusions, the closed pat
 | Analyze | `--no-svg` | Write JSON and DOT without invoking Graphviz or emitting a renderer diagnostic |
 | Analyze and diff | `--allow-incomplete` | Return `0` for an incomplete analysis or comparison; the artifact retains `status: "incomplete"` |
 | Diff | `--fail-on-change` | Return `1` when the diff contains semantic changes, including an incomplete comparison with changes |
+| Diff | `--policy <file>` | Return `1` when a policy rule matches a capability change |
 | Global | `--help`, `-h` | Print command usage and exit `0` |
 | Global | `--version`, `-v` | Print the producer version and exit `0` |
 
@@ -209,7 +258,7 @@ Analyze options also include repeated `--root <path>` flags for additional entry
 | Analyze | `0` | Complete inventory, or incomplete inventory with `--allow-incomplete` |
 | Analyze | `2` | Successful but incomplete inventory without `--allow-incomplete` |
 | Analyze | `1` | Abort (missing target, unloadable project, or unwritable output) |
-| Diff | `1` | Invalid or incompatible inputs, or semantic changes with `--fail-on-change` |
+| Diff | `1` | Invalid inputs, policy violations, or semantic changes with `--fail-on-change` |
 | Diff | `2` | Incomplete or indeterminate comparison without `--allow-incomplete` and without a `--fail-on-change` failure |
 | Diff | `0` | Complete comparison, or an allowed incomplete comparison without a `--fail-on-change` failure |
 

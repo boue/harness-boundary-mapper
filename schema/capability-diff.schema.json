@@ -24,9 +24,34 @@
           "reason": { "type": "string", "const": "incomplete_inventory" }
         }
       }
-    }
+    },
+    "policy": { "$ref": "#/definitions/policyResult" }
   },
   "definitions": {
+    "policyResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "violations"],
+      "properties": {
+        "status": { "type": "string", "enum": ["passed", "failed"] },
+        "violations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["ruleId", "message", "changeKey", "kind", "effect"],
+            "properties": {
+              "ruleId": { "type": "string" },
+              "message": { "type": "string" },
+              "changeKey": { "type": "string" },
+              "kind": { "type": "string", "enum": ["tool-exposure", "repository-effect"] },
+              "toolName": { "type": "string" },
+              "effect": { "$ref": "#/definitions/effect" }
+            }
+          }
+        }
+      }
+    },
     "snapshot": {
       "type": "object",
       "additionalProperties": false,

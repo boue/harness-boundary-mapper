@@ -21,7 +21,8 @@
       "import": "./dist/index.js"
     },
     "./schema/inventory.schema.json": "./schema/inventory.schema.json",
-    "./schema/capability-diff.schema.json": "./schema/capability-diff.schema.json"
+    "./schema/capability-diff.schema.json": "./schema/capability-diff.schema.json",
+    "./schema/policy.schema.json": "./schema/policy.schema.json"
   },
   "files": [
     "dist",

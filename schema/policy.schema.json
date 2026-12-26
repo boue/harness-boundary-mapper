@@ -1,0 +1,31 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://raw.githubusercontent.com/boue/harness-boundary-mapper/main/schema/policy.schema.json",
+  "title": "HarnessBoundaryPolicy",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "rules"],
+  "properties": {
+    "version": { "type": "string", "const": "1.0.0" },
+    "rules": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/rule" }
+    }
+  },
+  "definitions": {
+    "rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "change"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "message": { "type": "string", "minLength": 1 },
+        "change": { "type": "string", "enum": ["added", "any"] },
+        "kind": { "type": "string", "enum": ["tool-exposure", "repository-effect"] },
+        "effectCategory": { "type": "string", "enum": ["stateAccess", "networkCall", "processExecution"] },
+        "targetIncludes": { "type": "string", "minLength": 1 },
+        "requirePermission": { "type": "string", "const": "observed" }
+      }
+    }
+  }
+}

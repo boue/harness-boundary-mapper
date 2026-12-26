@@ -44,6 +44,7 @@ export interface CapabilityDiff {
   head: { schemaVersion: string; status: Inventory["status"] };
   changes: CapabilityDelta[];
   limitations: Array<{ side: "base" | "head"; reason: "incomplete_inventory" }>;
+  policy?: import("./policy.js").PolicyResult;
 }
 
 interface ProjectedCapability extends SemanticCapabilityView {
@@ -327,6 +328,13 @@ export function renderCapabilityDiff(diff: CapabilityDiff): string {
     if (change.base) lines.push(`  - Before: ${effectLabel(change.base.effect)}`);
     if (change.head) lines.push(`  - After: ${effectLabel(change.head.effect)}`);
     if (change.changedFields.length > 0) lines.push(`  - Changed fields: ${change.changedFields.join(", ")}`);
+    lines.push("");
+  }
+  if (diff.policy) {
+    lines.push("## Policy", "", `Status: ${diff.policy.status}`, "");
+    for (const violation of diff.policy.violations) {
+      lines.push(`- ${violation.ruleId}: ${violation.message} (${violation.toolName ?? "repository"})`);
+    }
     lines.push("");
   }
   if (diff.limitations.length > 0) {

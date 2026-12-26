@@ -2,6 +2,8 @@ export { analyzeRepository } from "./analyze.js";
 export { emitDot } from "./graph.js";
 export { DIFF_SCHEMA_VERSION, IDENTITY_VERSION, diffInventories, renderCapabilityDiff } from "./diff.js";
 export type { CapabilityDelta, CapabilityDiff, SemanticEffect } from "./diff.js";
+export { evaluatePolicy, loadPolicyFile } from "./policy.js";
+export type { PolicyFile, PolicyResult, PolicyRule, PolicyViolation } from "./policy.js";
 export { inventorySchemaErrors, assertValidInventory } from "./validate.js";
 export { AnalyzerAbortError, PRODUCER_VERSION, RECOGNITION_VERSION, SCHEMA_VERSION, UNKNOWN_REASONS } from "./types.js";
 export type {

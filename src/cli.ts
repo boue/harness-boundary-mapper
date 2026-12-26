@@ -4,6 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { analyzeRepository } from "./analyze.js";
 import { diffInventories, renderCapabilityDiff } from "./diff.js";
+import { evaluatePolicy, loadPolicyFile } from "./policy.js";
 import { AnalyzerAbortError, PRODUCER_VERSION, type Inventory } from "./types.js";
 
 interface CliOptions {
@@ -51,6 +52,7 @@ interface DiffCliOptions {
   output?: string;
   format: "json" | "markdown";
   invalidFormat?: string;
+  policy?: string;
   allowIncomplete: boolean;
   failOnChange: boolean;
 }
@@ -73,6 +75,9 @@ function parseDiffArgs(argv: string[]): DiffCliOptions {
       if (next === "json" || next === "markdown") options.format = next;
       else options.invalidFormat = next;
       index += 1;
+    } else if (token === "--policy" && next) {
+      options.policy = next;
+      index += 1;
     } else if (token === "--allow-incomplete") {
       options.allowIncomplete = true;
     } else if (token === "--fail-on-change") {
@@ -94,9 +99,11 @@ function runDiffCli(argv: string[]): number {
   }
   try {
     const diff = diffInventories(readInventory(options.base), readInventory(options.head));
+    if (options.policy) diff.policy = evaluatePolicy(diff, loadPolicyFile(options.policy));
     const rendered = options.format === "markdown" ? renderCapabilityDiff(diff) : `${JSON.stringify(diff, null, 2)}\n`;
     if (options.output) fs.writeFileSync(path.resolve(options.output), rendered, "utf8");
     else process.stdout.write(rendered);
+    if (diff.policy?.status === "failed") return 1;
     if (options.failOnChange && diff.changes.length > 0) return 1;
     if (diff.status === "incomplete" && !options.allowIncomplete) return 2;
     return 0;
@@ -112,7 +119,7 @@ function runDiffCli(argv: string[]): number {
 
 function usageText(): string {
   return "Usage: harness-boundary-mapper --target <repo> --out <dir> [--root <path>] [--no-svg] [--allow-incomplete]\n" +
-    "       harness-boundary-mapper diff --base <inventory.json> --head <inventory.json> [--format json|markdown] [--out <file>] [--allow-incomplete] [--fail-on-change]\n" +
+    "       harness-boundary-mapper diff --base <inventory.json> --head <inventory.json> [--format json|markdown] [--out <file>] [--allow-incomplete] [--fail-on-change] [--policy <file>]\n" +
     "       harness-boundary-mapper --help | --version\n";
 }
 

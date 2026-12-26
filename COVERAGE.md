@@ -131,7 +131,7 @@ Category extractors emit findings only. The graph builder adds an edge only when
 
 Tool-exposure changes are distinct from repository-effect changes. Exact semantic matches tolerate source movement and duplicate occurrences. Unique target replacements are `changed`, known-to-dynamic or dynamic-to-known transitions are `resolution-changed`, and ambiguous or unsupported pairings remain separate additions/removals. Unpaired disappearances under incomplete head coverage are `indeterminate`.
 
-A successful comparison exits `0` even when capabilities change. Incomplete inputs or indeterminate results exit `2`; invalid, unreadable, or incompatible inputs exit `1`. JSON and Markdown contain the same comparison semantics, and `schema/capability-diff.schema.json` defines the JSON contract.
+A successful comparison exits `0` even when capabilities change unless `--fail-on-change` is set. Incomplete inputs or indeterminate results exit `2` unless `--allow-incomplete` is set; invalid, unreadable, or incompatible inputs exit `1`. A `--fail-on-change` failure takes precedence over the incomplete-result exit. JSON and Markdown contain the same comparison semantics, and `schema/capability-diff.schema.json` defines the JSON contract.
 
 ## Identity and ordering
 

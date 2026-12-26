@@ -46,7 +46,7 @@ try {
   );
   const analyzed = run(
     executable,
-    ["--target", path.join(packageRoot, "fixtures", "static-agent"), "--out", outputDir],
+    ["--target", path.join(packageRoot, "fixtures", "static-agent"), "--out", outputDir, "--no-svg"],
     {
       cwd: consumerDir,
       env: { ...process.env, HARNESS_BOUNDARY_RENDERER: "absent" },
@@ -62,6 +62,9 @@ try {
   }
   if (!fs.existsSync(path.join(outputDir, "graph.dot"))) {
     throw new Error("Packed CLI did not emit graph.dot");
+  }
+  if (fs.existsSync(path.join(outputDir, "graph.svg"))) {
+    throw new Error("Packed CLI emitted SVG despite --no-svg");
   }
 
   const hbmExecutable = path.join(

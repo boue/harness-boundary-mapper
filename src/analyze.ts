@@ -332,7 +332,7 @@ export function analyzeRepository(options: AnalyzeOptions): AnalyzeResult {
     graph,
   };
 
-  const written = writeOutputs(outputDir, inventory, emitDot(graph));
+  const written = writeOutputs(outputDir, inventory, emitDot(graph), { renderSvg: options.renderSvg });
   if (written.diagnostics.length > 0) {
     inventory.diagnostics = dedupeDiagnostics([...inventory.diagnostics, ...written.diagnostics]);
   }

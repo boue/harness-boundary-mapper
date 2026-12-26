@@ -113,6 +113,30 @@ describe("capability diff", () => {
     expect(JSON.parse(fs.readFileSync(output, "utf8")).status).toBe("complete");
   });
 
+  it("supports allowed incompleteness and fail-on-change precedence", () => {
+    const base = analyzeFixture("customer-ops-agent").inventory;
+    const head = analyzeCustomerCopy((directory) => {
+      editHandlers(directory, (source) => source.replace("payments.example.com", "payments-v2.example.com"));
+    });
+    const directory = makeTempDir("hbm-diff-flags-");
+    const basePath = path.join(directory, "base.json");
+    const headPath = path.join(directory, "head.json");
+    const output = path.join(directory, "diff.json");
+    fs.writeFileSync(basePath, JSON.stringify(base));
+    fs.writeFileSync(headPath, JSON.stringify(head));
+
+    expect(runCli(["diff", "--base", basePath, "--head", headPath, "--out", output, "--allow-incomplete"])).toBe(0);
+    expect(runCli(["diff", "--base", basePath, "--head", headPath, "--out", output, "--fail-on-change"])).toBe(1);
+    expect(runCli(["diff", "--base", basePath, "--head", headPath, "--out", output, "--allow-incomplete", "--fail-on-change"])).toBe(1);
+    expect(runCli(["diff", "--base", basePath, "--head", basePath, "--out", output, "--allow-incomplete"])).toBe(0);
+  });
+
+  it("returns zero for help and version flags", () => {
+    expect(runCli(["--help"])).toBe(0);
+    expect(runCli(["diff", "--help"])).toBe(0);
+    expect(runCli(["--version"])).toBe(0);
+  });
+
   it("rejects legacy inventories and invalid CLI formats", () => {
     const base = analyzeFixture("static-agent");
     const legacy = structuredClone(base.inventory);

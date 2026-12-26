@@ -12,6 +12,10 @@ export interface WriteResult {
   diagnostics: Diagnostic[];
 }
 
+export interface WriteOptions {
+  renderSvg?: boolean;
+}
+
 function rendererBinary(): string | undefined {
   if (process.env.HARNESS_BOUNDARY_RENDERER === "absent") return undefined;
   if (process.env.HARNESS_BOUNDARY_DOT) return process.env.HARNESS_BOUNDARY_DOT;
@@ -23,9 +27,9 @@ function rendererBinary(): string | undefined {
 }
 
 /**
- * Writes JSON and DOT artifacts, and a rendered diagram when Graphviz is available.
+ * Writes JSON and DOT artifacts, and a rendered diagram when Graphviz is available and enabled.
  */
-export function writeOutputs(outputDir: string, inventory: Inventory, dot: string): WriteResult {
+export function writeOutputs(outputDir: string, inventory: Inventory, dot: string, options: WriteOptions = {}): WriteResult {
   try {
     fs.mkdirSync(outputDir, { recursive: true });
     fs.accessSync(outputDir, fs.constants.W_OK);
@@ -39,6 +43,8 @@ export function writeOutputs(outputDir: string, inventory: Inventory, dot: strin
   fs.writeFileSync(dotPath, dot, "utf8");
 
   const diagnostics: Diagnostic[] = [];
+  if (options.renderSvg === false) return { jsonPath, dotPath, diagnostics };
+
   const renderer = rendererBinary();
   if (!renderer) {
     diagnostics.push({

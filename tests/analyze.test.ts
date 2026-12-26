@@ -4,6 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { analyzeRepository, inventorySchemaErrors } from "../src/index.ts";
+import { runCli } from "../src/cli.ts";
 import { AnalyzerAbortError } from "../src/types.ts";
 import {
   analyzeFixture,
@@ -187,6 +188,19 @@ describe("Harness Boundary Mapper", () => {
     expect(result.renderedPath).toBeUndefined();
     expect(result.inventory.status).toBe("complete");
     expect(result.inventory.diagnostics.some((item) => item.code === "renderer_absent")).toBe(true);
+  });
+
+  it("supports CLI rendering opt-out and allowed incomplete analysis", () => {
+    const staticOutput = makeTempDir("hbm-cli-no-svg-");
+    expect(runCli(["--target", fixturePath("static-agent"), "--out", staticOutput, "--no-svg"])).toBe(0);
+    expect(fs.existsSync(path.join(staticOutput, "graph.svg"))).toBe(false);
+    const staticInventory = JSON.parse(fs.readFileSync(path.join(staticOutput, "inventory.json"), "utf8"));
+    expect(staticInventory.diagnostics.some((item) => item.code === "renderer_absent")).toBe(false);
+
+    const customerOutput = makeTempDir("hbm-cli-allow-incomplete-");
+    expect(runCli(["--target", fixturePath("customer-ops-agent"), "--out", customerOutput, "--no-svg", "--allow-incomplete"])).toBe(0);
+    const customerInventory = JSON.parse(fs.readFileSync(path.join(customerOutput, "inventory.json"), "utf8"));
+    expect(customerInventory.status).toBe("incomplete");
   });
 
   it("does not execute the target agent runtime", () => {

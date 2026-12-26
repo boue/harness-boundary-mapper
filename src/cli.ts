@@ -4,16 +4,18 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { analyzeRepository } from "./analyze.js";
 import { diffInventories, renderCapabilityDiff } from "./diff.js";
-import { AnalyzerAbortError, type Inventory } from "./types.js";
+import { AnalyzerAbortError, PRODUCER_VERSION, type Inventory } from "./types.js";
 
 interface CliOptions {
   targetPath?: string;
   outputDir?: string;
   roots: string[];
+  renderSvg: boolean;
+  allowIncomplete: boolean;
 }
 
 function parseArgs(argv: string[]): CliOptions {
-  const options: CliOptions = { roots: [] };
+  const options: CliOptions = { roots: [], renderSvg: true, allowIncomplete: false };
   for (let index = 0; index < argv.length; index += 1) {
     const token = argv[index];
     const next = argv[index + 1];
@@ -25,6 +27,14 @@ function parseArgs(argv: string[]): CliOptions {
     if ((token === "--out" || token === "-o") && next) {
       options.outputDir = next;
       index += 1;
+      continue;
+    }
+    if (token === "--no-svg") {
+      options.renderSvg = false;
+      continue;
+    }
+    if (token === "--allow-incomplete") {
+      options.allowIncomplete = true;
       continue;
     }
     if (token === "--root" && next) {
@@ -41,10 +51,12 @@ interface DiffCliOptions {
   output?: string;
   format: "json" | "markdown";
   invalidFormat?: string;
+  allowIncomplete: boolean;
+  failOnChange: boolean;
 }
 
 function parseDiffArgs(argv: string[]): DiffCliOptions {
-  const options: DiffCliOptions = { format: "json" };
+  const options: DiffCliOptions = { format: "json", allowIncomplete: false, failOnChange: false };
   for (let index = 0; index < argv.length; index += 1) {
     const token = argv[index];
     const next = argv[index + 1];
@@ -61,6 +73,10 @@ function parseDiffArgs(argv: string[]): DiffCliOptions {
       if (next === "json" || next === "markdown") options.format = next;
       else options.invalidFormat = next;
       index += 1;
+    } else if (token === "--allow-incomplete") {
+      options.allowIncomplete = true;
+    } else if (token === "--fail-on-change") {
+      options.failOnChange = true;
     }
   }
   return options;
@@ -81,7 +97,9 @@ function runDiffCli(argv: string[]): number {
     const rendered = options.format === "markdown" ? renderCapabilityDiff(diff) : `${JSON.stringify(diff, null, 2)}\n`;
     if (options.output) fs.writeFileSync(path.resolve(options.output), rendered, "utf8");
     else process.stdout.write(rendered);
-    return diff.status === "incomplete" ? 2 : 0;
+    if (options.failOnChange && diff.changes.length > 0) return 1;
+    if (diff.status === "incomplete" && !options.allowIncomplete) return 2;
+    return 0;
   } catch (error) {
     if (error instanceof AnalyzerAbortError) {
       process.stderr.write(`${error.code}: ${error.message}\n`);
@@ -92,17 +110,28 @@ function runDiffCli(argv: string[]): number {
   }
 }
 
+function usageText(): string {
+  return "Usage: harness-boundary-mapper --target <repo> --out <dir> [--root <path>] [--no-svg] [--allow-incomplete]\n" +
+    "       harness-boundary-mapper diff --base <inventory.json> --head <inventory.json> [--format json|markdown] [--out <file>] [--allow-incomplete] [--fail-on-change]\n" +
+    "       harness-boundary-mapper --help | --version\n";
+}
+
 function printUsage(): void {
-  process.stderr.write(
-    "Usage: harness-boundary-mapper --target <repo> --out <dir> [--root <path>]\n" +
-      "       harness-boundary-mapper diff --base <inventory.json> --head <inventory.json> [--format json|markdown] [--out <file>]\n",
-  );
+  process.stderr.write(usageText());
 }
 
 /**
  * Runs the read-only analyzer CLI.
  */
 export function runCli(argv: string[]): number {
+  if (argv.includes("--help") || argv.includes("-h")) {
+    process.stdout.write(usageText());
+    return 0;
+  }
+  if (argv.includes("--version") || argv.includes("-v")) {
+    process.stdout.write(`${PRODUCER_VERSION}\n`);
+    return 0;
+  }
   if (argv[0] === "diff") return runDiffCli(argv.slice(1));
   const options = parseArgs(argv);
   if (!options.targetPath || !options.outputDir) {
@@ -115,9 +144,10 @@ export function runCli(argv: string[]): number {
       targetPath: path.resolve(options.targetPath),
       outputDir: path.resolve(options.outputDir),
       roots: options.roots,
+      renderSvg: options.renderSvg,
     });
     process.stdout.write(`${result.inventory.status}\n`);
-    if (result.inventory.status === "incomplete") return 2;
+    if (result.inventory.status === "incomplete" && !options.allowIncomplete) return 2;
     return 0;
   } catch (error) {
     if (error instanceof AnalyzerAbortError) {

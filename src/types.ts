@@ -182,6 +182,7 @@ export interface AnalyzeOptions {
   targetPath: string;
   outputDir: string;
   roots?: string[];
+  renderSvg?: boolean;
 }
 
 export interface AnalyzeResult {

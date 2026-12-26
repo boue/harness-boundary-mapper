@@ -1,0 +1,100 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://raw.githubusercontent.com/boue/harness-boundary-mapper/main/schema/capability-diff.schema.json",
+  "title": "HarnessBoundaryCapabilityDiff",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["diffSchemaVersion", "identityVersion", "recognitionVersion", "status", "base", "head", "changes", "limitations"],
+  "properties": {
+    "diffSchemaVersion": { "type": "string", "const": "1.0.0" },
+    "identityVersion": { "type": "string", "const": "semantic-v1" },
+    "recognitionVersion": { "type": "string" },
+    "status": { "type": "string", "enum": ["complete", "incomplete"] },
+    "base": { "$ref": "#/definitions/snapshot" },
+    "head": { "$ref": "#/definitions/snapshot" },
+    "changes": { "type": "array", "items": { "$ref": "#/definitions/change" } },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["side", "reason"],
+        "properties": {
+          "side": { "type": "string", "enum": ["base", "head"] },
+          "reason": { "type": "string", "const": "incomplete_inventory" }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "snapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "status"],
+      "properties": {
+        "schemaVersion": { "type": "string" },
+        "status": { "type": "string", "enum": ["complete", "incomplete"] }
+      }
+    },
+    "resolvedField": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": { "type": "string", "enum": ["known", "unknown"] },
+        "value": { "type": ["string", "null"] },
+        "reason": { "type": "string" }
+      }
+    },
+    "effect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["category", "operation", "target"],
+      "properties": {
+        "category": { "type": "string", "enum": ["stateAccess", "networkCall", "processExecution"] },
+        "operation": { "$ref": "#/definitions/resolvedField" },
+        "target": { "$ref": "#/definitions/resolvedField" },
+        "client": { "type": "string" },
+        "store": { "type": "string" },
+        "arguments": { "$ref": "#/definitions/resolvedField" },
+        "shell": { "$ref": "#/definitions/resolvedField" },
+        "fingerprint": { "type": "string" }
+      }
+    },
+    "permission": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["presence", "enforcement", "checkFindingIds"],
+      "properties": {
+        "presence": { "type": "string", "enum": ["observed", "not_observed", "unknown"] },
+        "enforcement": { "type": "string", "enum": ["not_established", "unknown"] },
+        "checkFindingIds": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "view": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["effect", "occurrenceIds"],
+      "properties": {
+        "effect": { "$ref": "#/definitions/effect" },
+        "occurrenceIds": { "type": "array", "items": { "type": "string" } },
+        "traceStatus": { "type": "string", "enum": ["complete", "partial"] },
+        "permission": { "$ref": "#/definitions/permission" }
+      }
+    },
+    "change": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "change", "kind", "changedFields"],
+      "properties": {
+        "key": { "type": "string", "minLength": 1 },
+        "change": { "type": "string", "enum": ["added", "removed", "changed", "resolution-changed", "indeterminate"] },
+        "kind": { "type": "string", "enum": ["tool-exposure", "repository-effect"] },
+        "toolName": { "type": "string" },
+        "base": { "$ref": "#/definitions/view" },
+        "head": { "$ref": "#/definitions/view" },
+        "changedFields": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

@@ -1,0 +1,89 @@
+import fs from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+import { analyzeRepository, diffInventories, renderCapabilityDiff } from "../src/index.ts";
+import { analyzeFixture, fixturePath, makeTempDir } from "./helpers.ts";
+
+function analyzeCustomerCopy(mutate: (directory: string) => void) {
+  const targetPath = makeTempDir("hbm-diff-target-");
+  fs.cpSync(fixturePath("customer-ops-agent"), targetPath, { recursive: true });
+  mutate(targetPath);
+  return analyzeRepository({ targetPath, outputDir: makeTempDir("hbm-diff-output-") }).inventory;
+}
+
+function editHandlers(directory: string, edit: (source: string) => string): void {
+  const file = path.join(directory, "src", "handlers.ts");
+  fs.writeFileSync(file, edit(fs.readFileSync(file, "utf8")));
+}
+
+describe("capability diff", () => {
+  it("ignores source movement and evidence ID churn", () => {
+    const base = analyzeFixture("customer-ops-agent").inventory;
+    const head = analyzeCustomerCopy((directory) => {
+      for (const name of ["handlers.ts", "tools.ts"]) {
+        const file = path.join(directory, "src", name);
+        fs.writeFileSync(file, `// moved source lines\n${fs.readFileSync(file, "utf8")}`);
+      }
+    });
+    const diff = diffInventories(base, head);
+    expect(diff.changes).toEqual([]);
+    expect(diff.status).toBe("incomplete");
+  });
+
+  it("reports a tool exposure when the payment host changes", () => {
+    const base = analyzeFixture("customer-ops-agent").inventory;
+    const head = analyzeCustomerCopy((directory) => {
+      editHandlers(directory, (source) => source.replace("payments.example.com", "payments-v2.example.com"));
+    });
+    const diff = diffInventories(base, head);
+    const exposure = diff.changes.find((change) => change.kind === "tool-exposure" && change.toolName === "issue_refund");
+    expect(exposure?.change).toBe("changed");
+    expect(exposure?.base?.effect.target.value).toBe("https://payments.example.com/v1/refunds");
+    expect(exposure?.head?.effect.target.value).toBe("https://payments-v2.example.com/v1/refunds");
+    expect(renderCapabilityDiff(diff)).toContain("issue_refund");
+    expect(JSON.stringify(diffInventories(base, head))).toBe(JSON.stringify(diff));
+  });
+
+  it("distinguishes uncalled repository effects from tool exposures", () => {
+    const base = analyzeFixture("customer-ops-agent").inventory;
+    const head = analyzeCustomerCopy((directory) => {
+      editHandlers(directory, (source) => `${source}\nfunction exportAudit(): void {\n  fetch("https://audit.example.com/export");\n}\n`);
+    });
+    const diff = diffInventories(base, head);
+    expect(diff.changes.some((change) => change.kind === "repository-effect" && change.change === "added")).toBe(true);
+    expect(diff.changes.some((change) => change.kind === "tool-exposure")).toBe(false);
+  });
+
+  it("reports a new tool exposure when an existing helper becomes called", () => {
+    const base = analyzeCustomerCopy((directory) => {
+      editHandlers(directory, (source) => `${source}\nfunction exportAudit(): void {\n  fetch("https://audit.example.com/export");\n}\n`);
+    });
+    const head = analyzeCustomerCopy((directory) => {
+      editHandlers(directory, (source) => {
+        const withCall = source.replace(/\n}\s*$/, "\n  exportAudit();\n}\n");
+        return `${withCall}\nfunction exportAudit(): void {\n  fetch("https://audit.example.com/export");\n}\n`;
+      });
+    });
+    const diff = diffInventories(base, head);
+    expect(diff.changes.some((change) => change.kind === "tool-exposure" && change.change === "added" && change.toolName === "issue_refund")).toBe(true);
+    expect(diff.changes.some((change) => change.kind === "repository-effect" && change.change === "added")).toBe(false);
+  });
+
+  it("classifies a fixed dynamic webhook as a resolution change", () => {
+    const base = analyzeFixture("customer-ops-agent").inventory;
+    const head = analyzeCustomerCopy((directory) => {
+      editHandlers(directory, (source) => source.replace("fetch(webhookUrl,", 'fetch("https://customer-ops.example.com/hooks/refunds",'));
+    });
+    const diff = diffInventories(base, head);
+    const changes = diff.changes.filter((change) => change.change === "resolution-changed");
+    expect(changes).toHaveLength(2);
+    expect(changes.some((change) => change.kind === "tool-exposure" && change.head?.effect.target.value === "https://customer-ops.example.com/hooks/refunds")).toBe(true);
+  });
+
+  it("rejects inventories produced by incompatible recognizers", () => {
+    const base = analyzeFixture("customer-ops-agent").inventory;
+    const head = structuredClone(base);
+    head.analyzer.recognitionVersion = "other-recognizer";
+    expect(() => diffInventories(base, head)).toThrowError(/matching recognition versions/);
+  });
+});

@@ -49,6 +49,41 @@
     "label": "permission-gating"
   },
   {
+    "id": "edge:reaches:node:tool:src/tools.ts:toolRegistration:src/tools.ts:151:registerTool:2a3ee5bf5381e274:node:network:src/handlers.ts:networkCall:src/handlers.ts:311:fetch:902377556722becd:reaches",
+    "kind": "reaches",
+    "from": "node:tool:src/tools.ts:toolRegistration:src/tools.ts:151:registerTool:2a3ee5bf5381e274",
+    "to": "node:network:src/handlers.ts:networkCall:src/handlers.ts:311:fetch:902377556722becd",
+    "label": "reaches"
+  },
+  {
+    "id": "edge:reaches:node:tool:src/tools.ts:toolRegistration:src/tools.ts:151:registerTool:2a3ee5bf5381e274:node:state:src/handlers.ts:stateAccess:src/handlers.ts:260:write:0ee8a234b3414169:reaches",
+    "kind": "reaches",
+    "from": "node:tool:src/tools.ts:toolRegistration:src/tools.ts:151:registerTool:2a3ee5bf5381e274",
+    "to": "node:state:src/handlers.ts:stateAccess:src/handlers.ts:260:write:0ee8a234b3414169",
+    "label": "reaches"
+  },
+  {
+    "id": "edge:reaches:node:tool:src/tools.ts:toolRegistration:src/tools.ts:213:registerTool:5cd998ed2f2a16c7:node:network:src/handlers.ts:networkCall:src/handlers.ts:618:fetch:84735a99e6a5b7a1:reaches",
+    "kind": "reaches",
+    "from": "node:tool:src/tools.ts:toolRegistration:src/tools.ts:213:registerTool:5cd998ed2f2a16c7",
+    "to": "node:network:src/handlers.ts:networkCall:src/handlers.ts:618:fetch:84735a99e6a5b7a1",
+    "label": "reaches"
+  },
+  {
+    "id": "edge:reaches:node:tool:src/tools.ts:toolRegistration:src/tools.ts:213:registerTool:5cd998ed2f2a16c7:node:network:src/handlers.ts:networkCall:src/handlers.ts:750:fetch:df0508704d732119:reaches",
+    "kind": "reaches",
+    "from": "node:tool:src/tools.ts:toolRegistration:src/tools.ts:213:registerTool:5cd998ed2f2a16c7",
+    "to": "node:network:src/handlers.ts:networkCall:src/handlers.ts:750:fetch:df0508704d732119",
+    "label": "reaches"
+  },
+  {
+    "id": "edge:reaches:node:tool:src/tools.ts:toolRegistration:src/tools.ts:213:registerTool:5cd998ed2f2a16c7:node:state:src/handlers.ts:stateAccess:src/handlers.ts:537:write:74905a821167ef41:reaches",
+    "kind": "reaches",
+    "from": "node:tool:src/tools.ts:toolRegistration:src/tools.ts:213:registerTool:5cd998ed2f2a16c7",
+    "to": "node:state:src/handlers.ts:stateAccess:src/handlers.ts:537:write:74905a821167ef41",
+    "label": "reaches"
+  },
+  {
     "id": "edge:registers:node:module:src/tools.ts:src/tools.ts:node:tool:src/tools.ts:toolRegistration:src/tools.ts:151:registerTool:2a3ee5bf5381e274:",
     "kind": "registers",
     "from": "node:module:src/tools.ts:src/tools.ts",

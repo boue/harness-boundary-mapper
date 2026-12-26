@@ -14,6 +14,8 @@ export const UNKNOWN_REASONS = [
   "dynamic_method",
   "dynamic_command",
   "unresolved_tsconfig",
+  "unresolved_handler",
+  "ambiguous_tool_registration",
   "dynamic_state_key",
   "dynamic_tool_name",
   "dynamic_entry_target",
@@ -56,6 +58,7 @@ export type GraphNodeKind =
 export type GraphEdgeKind =
   | "start"
   | "registers"
+  | "reaches"
   | "call"
   | "resource-access"
   | "permission-gating"
@@ -132,6 +135,22 @@ export interface GraphEdge {
   reason?: UnknownReason;
 }
 
+export interface ToolCapability {
+  id: string;
+  toolName: string;
+  registrationFindingId: string;
+  effectFindingId: string;
+  effectCategory: "stateAccess" | "networkCall" | "processExecution";
+  reachability: "confirmed";
+  traceStatus: "complete" | "partial";
+  witness: string[];
+  permission: {
+    presence: "observed" | "not_observed" | "unknown";
+    enforcement: "not_established" | "unknown";
+    checkFindingIds: string[];
+  };
+}
+
 export interface Inventory {
   schemaVersion: typeof SCHEMA_VERSION;
   analyzer: {
@@ -149,6 +168,7 @@ export interface Inventory {
   stateAccesses: Finding[];
   networkCalls: Finding[];
   processExecutions: Finding[];
+  capabilities: ToolCapability[];
   permissionChecks: Finding[];
   unknowns: UnknownFinding[];
   diagnostics: Diagnostic[];

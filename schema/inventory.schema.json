@@ -15,6 +15,7 @@
     "stateAccesses",
     "networkCalls",
     "processExecutions",
+    "capabilities",
     "permissionChecks",
     "unknowns",
     "diagnostics",
@@ -62,6 +63,10 @@
       "type": "array",
       "items": { "$ref": "#/definitions/finding" }
     },
+    "capabilities": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/capability" }
+    },
     "permissionChecks": {
       "type": "array",
       "items": { "$ref": "#/definitions/finding" }
@@ -106,6 +111,8 @@
         "dynamic_method",
         "dynamic_command",
         "unresolved_tsconfig",
+        "unresolved_handler",
+        "ambiguous_tool_registration",
         "dynamic_state_key",
         "dynamic_tool_name",
         "dynamic_entry_target",
@@ -201,6 +208,31 @@
         "reason": { "$ref": "#/definitions/unknownReason" }
       }
     },
+    "capability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "toolName", "registrationFindingId", "effectFindingId", "effectCategory", "reachability", "traceStatus", "witness", "permission"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "toolName": { "type": "string", "minLength": 1 },
+        "registrationFindingId": { "type": "string", "minLength": 1 },
+        "effectFindingId": { "type": "string", "minLength": 1 },
+        "effectCategory": { "type": "string", "enum": ["stateAccess", "networkCall", "processExecution"] },
+        "reachability": { "type": "string", "const": "confirmed" },
+        "traceStatus": { "type": "string", "enum": ["complete", "partial"] },
+        "witness": { "type": "array", "items": { "type": "string" } },
+        "permission": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["presence", "enforcement", "checkFindingIds"],
+          "properties": {
+            "presence": { "type": "string", "enum": ["observed", "not_observed", "unknown"] },
+            "enforcement": { "type": "string", "enum": ["not_established", "unknown"] },
+            "checkFindingIds": { "type": "array", "items": { "type": "string" } }
+          }
+        }
+      }
+    },
     "coverage": {
       "type": "object",
       "additionalProperties": false,
@@ -272,6 +304,7 @@
           "enum": [
             "start",
             "registers",
+            "reaches",
             "call",
             "resource-access",
             "permission-gating",

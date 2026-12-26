@@ -1,0 +1,18 @@
+import { runRefund } from "./barrel";
+
+export const server = {
+  tool(...args: unknown[]): void {
+    void args;
+  },
+  registerTool(...args: unknown[]): void {
+    void args;
+  },
+};
+
+declare const handlerFactory: () => unknown;
+
+server.tool("lookup_order", { type: "object" }, () => fetch("https://crm.example.com/orders"));
+server.registerTool("issue_refund", { description: "Refund an order" }, runRefund);
+server.tool("duplicate", () => fetch("https://duplicate.example.com/first"));
+server.tool("duplicate", () => fetch("https://duplicate.example.com/second"));
+server.tool("dynamic_tool", handlerFactory());

@@ -13,6 +13,7 @@ import type { ExtractorContext, ExtractorOutput } from "./extractors/shared.js";
 import { buildGraph, emitDot } from "./graph.js";
 import { compareRecords, diagnosticId, unknownId } from "./identity.js";
 import { loadProject, sourceFileRepoPath, syntacticDiagnostics } from "./load-project.js";
+import { traceToolCapabilities } from "./reachability.js";
 import { writeOutputs } from "./output.js";
 import { isInsideRepo, toRepoPath } from "./paths.js";
 import type {
@@ -269,6 +270,17 @@ export function analyzeRepository(options: AnalyzeOptions): AnalyzeResult {
     findings.filter((finding) => finding.category === "permissionCheck"),
     unknowns,
   );
+  const traced = traceToolCapabilities({
+    repoRoot: loaded.repoRoot,
+    files: coverage.analyzedFiles,
+    resolver: loaded.resolver,
+    toolRegistrations,
+    stateAccesses,
+    networkCalls,
+    processExecutions,
+    permissionChecks,
+  });
+  unknowns.push(...traced.unknowns);
   const uniqueUnknowns = dedupeUnknowns(unknowns);
 
   const graph = buildGraph({
@@ -281,6 +293,7 @@ export function analyzeRepository(options: AnalyzeOptions): AnalyzeResult {
     stateAccesses,
     networkCalls,
     processExecutions,
+    capabilities: traced.capabilities,
     permissionChecks,
     unknowns: uniqueUnknowns,
   });
@@ -312,6 +325,7 @@ export function analyzeRepository(options: AnalyzeOptions): AnalyzeResult {
     stateAccesses,
     networkCalls,
     processExecutions,
+    capabilities: traced.capabilities,
     permissionChecks,
     unknowns: uniqueUnknowns,
     diagnostics: dedupeDiagnostics(diagnostics),

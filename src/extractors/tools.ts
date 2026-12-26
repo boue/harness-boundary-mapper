@@ -84,13 +84,12 @@ export function extractToolRegistrations(context: ExtractorContext): ExtractorOu
 
     if (first && Node.isExpression(first)) {
       const literal = staticString(first);
-      const handlerArg = args[1] ?? args[2];
-      const handler =
-        handlerArg && Node.isIdentifier(handlerArg)
-          ? handlerArg.getText()
-          : handlerArg && (Node.isFunctionExpression(handlerArg) || Node.isArrowFunction(handlerArg))
-            ? "anonymous"
-            : undefined;
+      let handler: string | undefined;
+      for (let index = args.length - 1; index >= 1 && !handler; index -= 1) {
+        const handlerArg = args[index];
+        if (Node.isIdentifier(handlerArg)) handler = handlerArg.getText();
+        else if (Node.isFunctionExpression(handlerArg) || Node.isArrowFunction(handlerArg)) handler = "anonymous";
+      }
       recordTool(output, context, call, name, literal, handler);
     }
   }

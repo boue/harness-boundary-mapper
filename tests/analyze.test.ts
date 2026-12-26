@@ -44,6 +44,14 @@ describe("Harness Boundary Mapper", () => {
     expect(gatedTargets.has(refund!.id)).toBe(false);
     expect(gatedTargets.has(auditLog!.id)).toBe(false);
     expect(inventory.graph.edges.filter((edge) => edge.kind === "permission-gating")).toHaveLength(2);
+    expect(inventory.capabilities).toHaveLength(5);
+    expect(inventory.capabilities.filter((capability) => capability.toolName === "issue_refund")).toHaveLength(3);
+    expect(inventory.capabilities.filter((capability) => capability.toolName === "lookup_order")).toHaveLength(2);
+    expect(inventory.capabilities.find((capability) => capability.toolName === "lookup_order")?.permission).toMatchObject({
+      presence: "observed",
+      enforcement: "not_established",
+    });
+    expect(inventory.graph.edges.filter((edge) => edge.kind === "reaches")).toHaveLength(5);
     expect(inventory.unknowns.some((item) => item.reason === "dynamic_url")).toBe(true);
   });
 
@@ -73,6 +81,19 @@ describe("Harness Boundary Mapper", () => {
     expect(inventory.stateAccesses.some((finding) => finding.fields.key?.value === "local.txt")).toBe(true);
     expect(inventory.coverage.unresolved.some((item) => item.path.includes("axios"))).toBe(false);
     expect(inventory.graph.nodes.filter((node) => node.kind === "process")).toHaveLength(8);
+    expect(inventorySchemaErrors(inventory)).toEqual([]);
+  });
+
+  it("traces MCP handlers across reexports and cycles while preserving ambiguity", () => {
+    const { inventory } = analyzeFixture("mcp-agent");
+    expect(inventory.capabilities).toHaveLength(3);
+    const refund = inventory.capabilities.filter((capability) => capability.toolName === "issue_refund");
+    expect(refund.map((capability) => capability.effectCategory).sort()).toEqual(["networkCall", "processExecution"]);
+    expect(refund.every((capability) => capability.witness.includes("src/handlers.ts#requestRefund"))).toBe(true);
+    expect(inventory.capabilities.some((capability) => capability.toolName === "lookup_order")).toBe(true);
+    expect(inventory.capabilities.some((capability) => capability.toolName === "duplicate")).toBe(false);
+    expect(inventory.unknowns.filter((item) => item.reason === "ambiguous_tool_registration")).toHaveLength(2);
+    expect(inventory.unknowns.some((item) => item.reason === "unresolved_handler")).toBe(true);
     expect(inventorySchemaErrors(inventory)).toEqual([]);
   });
 

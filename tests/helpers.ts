@@ -26,6 +26,7 @@ export function readExpectedInventory(name: string): unknown {
     stateAccesses: readJson(path.join(directory, "stateAccesses.json")),
     networkCalls: readJson(path.join(directory, "networkCalls.json")),
     processExecutions: readJson(path.join(directory, "processExecutions.json")),
+    capabilities: readJson(path.join(directory, "capabilities.json")),
     permissionChecks: readJson(path.join(directory, "permissionChecks.json")),
     unknowns: readJson(path.join(directory, "unknowns.json")),
     diagnostics: readJson(path.join(directory, "diagnostics.json")),

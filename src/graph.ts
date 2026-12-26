@@ -15,6 +15,7 @@ export interface GraphBuildInput {
   stateAccesses: Finding[];
   networkCalls: Finding[];
   processExecutions: Finding[];
+  capabilities: Inventory["capabilities"];
   permissionChecks: Finding[];
   unknowns: UnknownFinding[];
 }
@@ -326,6 +327,21 @@ export function buildGraph(input: GraphBuildInput): Inventory["graph"] {
         label: "permission-gating",
       });
     }
+  }
+
+  for (const capability of input.capabilities) {
+    const registration = input.toolRegistrations.find((finding) => finding.id === capability.registrationFindingId);
+    const resource = resourceFindings.find(({ finding }) => finding.id === capability.effectFindingId);
+    if (!registration || !resource) continue;
+    const from = nodeId({ kind: "tool", path: registration.location.path, key: registration.id });
+    const to = nodeId({ kind: resource.kind, path: resource.finding.location.path, key: resource.finding.id });
+    addEdge(edges, {
+      id: edgeId({ kind: "reaches", from, to, label: "reaches" }),
+      kind: "reaches",
+      from,
+      to,
+      label: "reaches",
+    });
   }
 
   for (const unknown of input.unknowns) {

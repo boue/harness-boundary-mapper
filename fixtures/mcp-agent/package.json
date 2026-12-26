@@ -1,0 +1,5 @@
+{
+  "name": "mcp-agent",
+  "type": "module",
+  "main": "src/index.ts"
+}

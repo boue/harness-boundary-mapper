@@ -7,6 +7,7 @@ export type {
   AnalyzeResult,
   Finding,
   Inventory,
+  ToolCapability,
   UnknownFinding,
   UnknownReason,
 } from "./types.js";

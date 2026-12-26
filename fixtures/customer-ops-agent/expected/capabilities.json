@@ -1,0 +1,96 @@
+[
+  {
+    "id": "capability:toolRegistration:src/tools.ts:151:registerTool:2a3ee5bf5381e274:networkCall:src/handlers.ts:311:fetch:902377556722becd",
+    "toolName": "lookup_order",
+    "registrationFindingId": "toolRegistration:src/tools.ts:151:registerTool:2a3ee5bf5381e274",
+    "effectFindingId": "networkCall:src/handlers.ts:311:fetch:902377556722becd",
+    "effectCategory": "networkCall",
+    "reachability": "confirmed",
+    "traceStatus": "complete",
+    "witness": [
+      "src/handlers.ts#lookupOrder",
+      "networkCall:src/handlers.ts:311"
+    ],
+    "permission": {
+      "presence": "observed",
+      "enforcement": "not_established",
+      "checkFindingIds": [
+        "permissionCheck:src/handlers.ts:207:checkPermission:b2e91db47d5a4158"
+      ]
+    }
+  },
+  {
+    "id": "capability:toolRegistration:src/tools.ts:151:registerTool:2a3ee5bf5381e274:stateAccess:src/handlers.ts:260:write:0ee8a234b3414169",
+    "toolName": "lookup_order",
+    "registrationFindingId": "toolRegistration:src/tools.ts:151:registerTool:2a3ee5bf5381e274",
+    "effectFindingId": "stateAccess:src/handlers.ts:260:write:0ee8a234b3414169",
+    "effectCategory": "stateAccess",
+    "reachability": "confirmed",
+    "traceStatus": "complete",
+    "witness": [
+      "src/handlers.ts#lookupOrder",
+      "stateAccess:src/handlers.ts:260"
+    ],
+    "permission": {
+      "presence": "observed",
+      "enforcement": "not_established",
+      "checkFindingIds": [
+        "permissionCheck:src/handlers.ts:207:checkPermission:b2e91db47d5a4158"
+      ]
+    }
+  },
+  {
+    "id": "capability:toolRegistration:src/tools.ts:213:registerTool:5cd998ed2f2a16c7:networkCall:src/handlers.ts:618:fetch:84735a99e6a5b7a1",
+    "toolName": "issue_refund",
+    "registrationFindingId": "toolRegistration:src/tools.ts:213:registerTool:5cd998ed2f2a16c7",
+    "effectFindingId": "networkCall:src/handlers.ts:618:fetch:84735a99e6a5b7a1",
+    "effectCategory": "networkCall",
+    "reachability": "confirmed",
+    "traceStatus": "complete",
+    "witness": [
+      "src/handlers.ts#issueRefund",
+      "networkCall:src/handlers.ts:618"
+    ],
+    "permission": {
+      "presence": "not_observed",
+      "enforcement": "not_established",
+      "checkFindingIds": []
+    }
+  },
+  {
+    "id": "capability:toolRegistration:src/tools.ts:213:registerTool:5cd998ed2f2a16c7:networkCall:src/handlers.ts:750:fetch:df0508704d732119",
+    "toolName": "issue_refund",
+    "registrationFindingId": "toolRegistration:src/tools.ts:213:registerTool:5cd998ed2f2a16c7",
+    "effectFindingId": "networkCall:src/handlers.ts:750:fetch:df0508704d732119",
+    "effectCategory": "networkCall",
+    "reachability": "confirmed",
+    "traceStatus": "complete",
+    "witness": [
+      "src/handlers.ts#issueRefund",
+      "networkCall:src/handlers.ts:750"
+    ],
+    "permission": {
+      "presence": "not_observed",
+      "enforcement": "not_established",
+      "checkFindingIds": []
+    }
+  },
+  {
+    "id": "capability:toolRegistration:src/tools.ts:213:registerTool:5cd998ed2f2a16c7:stateAccess:src/handlers.ts:537:write:74905a821167ef41",
+    "toolName": "issue_refund",
+    "registrationFindingId": "toolRegistration:src/tools.ts:213:registerTool:5cd998ed2f2a16c7",
+    "effectFindingId": "stateAccess:src/handlers.ts:537:write:74905a821167ef41",
+    "effectCategory": "stateAccess",
+    "reachability": "confirmed",
+    "traceStatus": "complete",
+    "witness": [
+      "src/handlers.ts#issueRefund",
+      "stateAccess:src/handlers.ts:537"
+    ],
+    "permission": {
+      "presence": "not_observed",
+      "enforcement": "not_established",
+      "checkFindingIds": []
+    }
+  }
+]

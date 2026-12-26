@@ -107,7 +107,7 @@ Negative examples: authentication-only login; feature flags unrelated to permiss
 
 ## Tool reachability and permission evidence
 
-Capability tracing starts at statically named tool registrations and resolves imported, reexported, and inline handlers. It follows direct local and imported function calls across files, including helper cycles. Each confirmed tool-effect pair includes one deterministic witness. Effects in uncalled functions are not attached to a tool.
+Capability tracing starts at statically named tool registrations and resolves imported, reexported, namespace-property, and inline handlers. It follows direct local, imported, and namespace-property function calls across files, including helper cycles. Each confirmed tool-effect pair includes one deterministic witness. Effects in uncalled functions are not attached to a tool.
 
 Dynamic handlers and duplicate registrations of the same public tool name remain ambiguous and produce `unresolved_handler` or `ambiguous_tool_registration`. Computed callees make the affected trace partial without discarding effects confirmed on other paths.
 

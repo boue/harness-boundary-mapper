@@ -71,7 +71,7 @@ class DefinitionIndex {
       const args = call.getArguments();
       for (let index = args.length - 1; index >= 1; index -= 1) {
         const expression = args[index];
-        if (Node.isIdentifier(expression) || Node.isFunctionExpression(expression) || Node.isArrowFunction(expression)) {
+        if (Node.isIdentifier(expression) || Node.isPropertyAccessExpression(expression) || Node.isFunctionExpression(expression) || Node.isArrowFunction(expression)) {
           return this.resolveExpression(file, expression);
         }
       }
@@ -102,12 +102,12 @@ class DefinitionIndex {
     for (const call of fn.node.getDescendantsOfKind(SyntaxKind.CallExpression)) {
       if (enclosingFunction(call) !== fn.node) continue;
       const expression = call.getExpression();
-      if (Node.isIdentifier(expression)) {
+      if (Node.isIdentifier(expression) || Node.isPropertyAccessExpression(expression)) {
         const resolved = this.resolveExpression(fn.file, expression);
         if (resolved) calls.set(resolved.key, resolved);
         continue;
       }
-      if (!Node.isPropertyAccessExpression(expression) && expression.getKind() !== SyntaxKind.ImportKeyword) partial = true;
+      if (expression.getKind() !== SyntaxKind.ImportKeyword) partial = true;
     }
     return { calls: [...calls.values()], partial };
   }
@@ -147,7 +147,7 @@ class DefinitionIndex {
       const property = object.getProperty(key);
       if (!property || !Node.isPropertyAssignment(property)) continue;
       const initializer = property.getInitializer();
-      if (initializer && (Node.isIdentifier(initializer) || Node.isFunctionExpression(initializer) || Node.isArrowFunction(initializer))) {
+      if (initializer && (Node.isIdentifier(initializer) || Node.isPropertyAccessExpression(initializer) || Node.isFunctionExpression(initializer) || Node.isArrowFunction(initializer))) {
         return this.resolveExpression(file, initializer);
       }
     }
@@ -156,6 +156,17 @@ class DefinitionIndex {
 
   private resolveExpression(file: SourceFile, expression: Expression): FunctionInfo | undefined {
     if (Node.isFunctionExpression(expression) || Node.isArrowFunction(expression)) return this.functionByNode(expression);
+    if (Node.isPropertyAccessExpression(expression)) {
+      const object = expression.getExpression();
+      if (!Node.isIdentifier(object)) return undefined;
+      const repoPath = toRepoPath(this.repoRoot, file.getFilePath());
+      for (const declaration of file.getImportDeclarations()) {
+        if (declaration.getNamespaceImport()?.getText() !== object.getText()) continue;
+        const resolution = this.resolver.resolve(repoPath, declaration.getModuleSpecifierValue());
+        if (resolution.kind === "source") return this.resolveExport(resolution.repoPath, expression.getName(), new Set());
+      }
+      return undefined;
+    }
     if (!Node.isIdentifier(expression)) return undefined;
 
     const repoPath = toRepoPath(this.repoRoot, file.getFilePath());

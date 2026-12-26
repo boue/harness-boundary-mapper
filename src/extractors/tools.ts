@@ -19,7 +19,7 @@ function objectHandler(object: ObjectLiteralExpression): string | undefined {
     if (!property || !Node.isPropertyAssignment(property)) continue;
     const initializer = property.getInitializer();
     if (!initializer) continue;
-    if (Node.isIdentifier(initializer)) return initializer.getText();
+    if (Node.isIdentifier(initializer) || Node.isPropertyAccessExpression(initializer)) return initializer.getText();
     if (Node.isFunctionExpression(initializer) || Node.isArrowFunction(initializer)) return key;
   }
   return undefined;
@@ -87,7 +87,7 @@ export function extractToolRegistrations(context: ExtractorContext): ExtractorOu
       let handler: string | undefined;
       for (let index = args.length - 1; index >= 1 && !handler; index -= 1) {
         const handlerArg = args[index];
-        if (Node.isIdentifier(handlerArg)) handler = handlerArg.getText();
+        if (Node.isIdentifier(handlerArg) || Node.isPropertyAccessExpression(handlerArg)) handler = handlerArg.getText();
         else if (Node.isFunctionExpression(handlerArg) || Node.isArrowFunction(handlerArg)) handler = "anonymous";
       }
       recordTool(output, context, call, name, literal, handler);

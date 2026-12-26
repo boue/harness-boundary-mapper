@@ -87,10 +87,13 @@ describe("Harness Boundary Mapper", () => {
 
   it("traces MCP handlers across reexports and cycles while preserving ambiguity", () => {
     const { inventory } = analyzeFixture("mcp-agent");
-    expect(inventory.capabilities).toHaveLength(4);
+    expect(inventory.capabilities).toHaveLength(6);
     const refund = inventory.capabilities.filter((capability) => capability.toolName === "issue_refund");
     expect(refund.map((capability) => capability.effectCategory).sort()).toEqual(["networkCall", "processExecution"]);
     expect(refund.every((capability) => capability.witness.includes("src/handlers.ts#requestRefund"))).toBe(true);
+    const namespace = inventory.capabilities.filter((capability) => capability.toolName === "namespace_chain");
+    expect(namespace).toHaveLength(2);
+    expect(namespace.every((capability) => capability.witness.includes("src/handlers.ts#requestRefund"))).toBe(true);
     expect(inventory.capabilities.some((capability) => capability.toolName === "lookup_order")).toBe(true);
     expect(inventory.capabilities.some((capability) => capability.toolName === "duplicate")).toBe(false);
     const uncalled = inventory.networkCalls.find((finding) => finding.fields.url?.value === "https://uncalled.example.com/effect");

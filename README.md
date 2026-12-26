@@ -172,7 +172,7 @@ The JSON contract is available at `schema/capability-diff.schema.json`.
 
 ### Tool capabilities
 
-`inventory.json` includes confirmed tool-to-effect capabilities for statically resolved registrations and direct-call paths. Each capability records the tool, effect, deterministic witness, trace status, and permission evidence. Uncalled helpers remain unscoped.
+`inventory.json` includes confirmed tool-to-effect capabilities for statically resolved registrations and direct-call paths, including namespace-property handlers and calls. Each capability records the tool, effect, deterministic witness, trace status, and permission evidence. Uncalled helpers remain unscoped.
 
 Permission presence is reported separately from enforcement. The analyzer does not treat a nearby check as proof of runtime authorization. Duplicate tool names, unresolved handlers, and computed callees remain explicit ambiguity or partial-trace results.
 

@@ -294,7 +294,7 @@ export function analyzeRepository(options: AnalyzeOptions): AnalyzeResult {
     status:
       uniqueUnknowns.length > 0 ||
       coverage.report.unresolved.length > 0 ||
-      diagnostics.some((diagnostic) => diagnostic.code !== "renderer_absent")
+      diagnostics.some((diagnostic) => diagnostic.code !== "renderer_absent" && diagnostic.code !== "coverage_skipped")
         ? "incomplete"
         : "complete",
     repository: {

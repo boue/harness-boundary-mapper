@@ -57,7 +57,7 @@ try {
   }
 
   const inventory = JSON.parse(fs.readFileSync(path.join(outputDir, "inventory.json"), "utf8"));
-  if (inventory.schemaVersion !== "1.0.0" || inventory.status !== "complete") {
+  if (inventory.schemaVersion !== "2.0.0" || inventory.analyzer?.recognitionVersion !== "ts-core-v1" || inventory.status !== "complete") {
     throw new Error("Packed CLI produced an invalid inventory header");
   }
   if (!fs.existsSync(path.join(outputDir, "graph.dot"))) {
@@ -73,7 +73,7 @@ try {
 import { analyzeRepository, SCHEMA_VERSION } from "harness-boundary-mapper";
 const require = createRequire(process.cwd() + "/package.json");
 const schema = require("harness-boundary-mapper/schema/inventory.schema.json");
-if (typeof analyzeRepository !== "function" || SCHEMA_VERSION !== "1.0.0" || !schema.$id.includes("boue/harness-boundary-mapper")) {
+if (typeof analyzeRepository !== "function" || SCHEMA_VERSION !== "2.0.0" || !schema.$id.includes("boue/harness-boundary-mapper")) {
   throw new Error("Package exports failed smoke verification");
 }`,
     ],

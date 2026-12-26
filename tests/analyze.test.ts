@@ -157,6 +157,7 @@ describe("Harness Boundary Mapper", () => {
     expect(fs.existsSync(result.jsonPath)).toBe(true);
     expect(fs.existsSync(result.dotPath)).toBe(true);
     expect(result.renderedPath).toBeUndefined();
+    expect(result.inventory.status).toBe("complete");
     expect(result.inventory.diagnostics.some((item) => item.code === "renderer_absent")).toBe(true);
   });
 
@@ -195,6 +196,7 @@ describe("Harness Boundary Mapper", () => {
 
   it("records excluded node_modules files in coverage instead of analyzing them", () => {
     const { inventory } = analyzeFixture("coverage-agent");
+    expect(inventory.status).toBe("complete");
     expect(inventory.coverage.analyzed.includes("src/index.ts")).toBe(true);
     expect(inventory.coverage.analyzed.some((file) => file.includes("node_modules"))).toBe(false);
     expect(inventory.coverage.excluded.some((item) => item.path === "node_modules")).toBe(true);
@@ -226,6 +228,8 @@ describe("Harness Boundary Mapper", () => {
         outputDir: makeTempDir("hbm-exclusions-out-"),
         roots: hiddenFiles.slice(0, 2),
       });
+      expect(inventory.status).toBe("incomplete");
+      expect(inventory.diagnostics.some((item) => item.code === "explicit_root_excluded")).toBe(true);
       expect(
         inventory.coverage.analyzed.some((file) => {
           const segments = file.split("/");

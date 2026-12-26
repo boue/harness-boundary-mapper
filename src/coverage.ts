@@ -152,6 +152,17 @@ export function collectCoverage(loaded: LoadedProject, extraRoots: string[] = []
       });
       continue;
     }
+    if (isExcludedPath(repoRoot, absolute)) {
+      unresolved.push({ path: extra, reason: "explicit_root_excluded" });
+      diagnostics.push({
+        id: diagnosticId({ code: "explicit_root_excluded", path: extra, message: `CLI root is excluded: ${extra}` }),
+        code: "explicit_root_excluded",
+        message: `CLI root is excluded: ${extra}`,
+        path: extra,
+        reason: "coverage_skipped",
+      });
+      continue;
+    }
     const stats = fs.statSync(absolute);
     if (stats.isFile() && isSourceFile(absolute)) {
       rootSet.add(toRepoPath(repoRoot, absolute));

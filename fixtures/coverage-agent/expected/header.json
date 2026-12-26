@@ -4,7 +4,7 @@
     "producerVersion": "1.0.1",
     "recognitionVersion": "ts-core-v1"
   },
-  "status": "incomplete",
+  "status": "complete",
   "repository": {
     "name": "coverage-agent",
     "path": "."

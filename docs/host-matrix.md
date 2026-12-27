@@ -33,3 +33,9 @@ Checked on 2026-12-27. This list is the first-branch census. It is not every ser
 Plugins, managed configuration, connectors, team or cloud distribution, extension registration, CLI-provided servers, remote executors, Codex parent directories, and Codex profiles.
 
 Cursor UI toggles are not in `mcp.json`. Effective enablement stays `not_observed`.
+
+## Identity
+
+A declaration id is the host, the scope, the slot id, and the server name. Each part is prefixed with its length. A name that contains `/` stays one part.
+
+A published HTTP URL omits the default port. `https://example.com:443/mcp` is stored as `https://example.com/mcp`.

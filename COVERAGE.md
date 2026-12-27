@@ -143,6 +143,18 @@ Violations are included in JSON and Markdown and return exit `1`, including when
 
 Paths are repository-relative POSIX paths. Finding ids are derived from category, path, span, kind, and evidence. Two runs on the same repository emit identical JSON and DOT.
 
+## Host census
+
+`hbm hosts` is separate from the source recognition matrix. It reads the `host-v1` slot list in [docs/host-matrix.md](docs/host-matrix.md). A general settings file with no server table has zero declarations. A dedicated MCP file that is present and is not a server table is unresolved (`missing_table`). `ENOENT` is `absent`. Permission errors, dangling links, directories, and files larger than 1 MiB are unresolved.
+
+JSON files are accepted by `JSON.parse` after a walk rejects duplicate keys. Codex files use `smol-toml`. Invalid text is unresolved. One bad entry stays unresolved. Sibling entries remain, and the slot outcome stays `read`.
+
+The published URL is `protocol//hostname/pathname`. The URL class drops the default port. A query, fragment, or userinfo is removed and `stripped` is true. The command does not expand `$` or `%`. A command, argument, or URL that contains either character is `unknown`.
+
+Files are read one after another. The census does not choose a winning scope. `notScanned` names plugins, managed configuration, connectors, team or cloud distribution, extension registration, CLI-provided servers, remote executors, Codex parent directories, and Codex profiles.
+
+`hbm hosts diff` compares declaration fields. Path checks and similarity groups are not declaration changes. The diff requires the same `hostMatrixVersion`, the same project path, and the same slot ids.
+
 ## Package boundary
 
 The analyzer is an independent development-time package. Consuming repositories own invocation and report retention; this package owns the recognition matrix, inventory schema, and analyzer fixtures. It has no dependency on a consuming application's runtime or framework.

@@ -96,6 +96,16 @@ hbm compare \
 
 `compare` writes `base/inventory.json`, `head/inventory.json`, `capability-diff.json`, `capability-diff.md` when markdown is requested, and `compare.json` last. A directory without `compare.json` is not a finished comparison.
 
+### 5. Read editor MCP declarations
+
+`hbm hosts` reads MCP server declarations from the current user's Claude, Cursor, and Codex config files. It writes `host-census.json` and `hosts.dot`. It does not start those servers.
+
+```bash
+hbm hosts --project /path/to/agent-repo --out /tmp/hbm-hosts --project-only
+```
+
+`--project` is the workspace root you name. `--project-only` skips the user config files. The census lists declarations in the scanned slots. An editor can load other servers from places this command does not read. See [Host census](#host-census).
+
 ## Agent skill
 
 The included [Harness Boundary Mapper skill](skills/harness-boundary-mapper/SKILL.md) guides a coding agent through a capability review. It triggers on tool-registration, handler, permission, state, network, and process changes. The agent runs a checkout of this repository, or an `hbm` command already installed at the pinned version. It leaves the project under review unchanged, reads the inventory and the diff, and writes a summary a person can check.
@@ -342,6 +352,37 @@ A completed run with any unknown finding or coverage diagnostic has `status: "in
 
 Read [COVERAGE.md](COVERAGE.md) for roots, traversal, exclusions, the closed pattern matrix, negative examples, and unknown reason codes.
 
+### Host census
+
+`hbm hosts` reads the fixed Claude Code, Cursor, and Codex slot list `host-v1`. The paths are in [docs/host-matrix.md](docs/host-matrix.md).
+
+```bash
+hbm hosts --project <dir> --out <dir> [--repo <dir>] [--project-only] [--svg] [--allow-incomplete]
+hbm hosts diff --base <host-census.json> --head <host-census.json> [--format json|markdown] [--out <file>] [--allow-incomplete] [--fail-on-change]
+```
+
+The command reads the current user's Claude, Cursor, and Codex files. `--project-only` skips those files. `CLAUDE_CONFIG_DIR` and `CODEX_HOME` select other directories when they are set.
+
+`--out` receives `host-census.json` and `hosts.dot`. Both files use mode `0600`. `hosts.svg` is written only with `--svg`. Without `--svg`, the command does not start Graphviz, and it deletes a stale `hosts.svg`.
+
+The census publishes the host, scope, slot id, server name, transport, command, arguments, URL scheme, host, port, and path, environment-key names, and `declaredEnabled` when the entry itself has that field. Environment values, headers, OAuth material, `envFile` contents, and bearer tokens are omitted. The command does not read `envFile`.
+
+Command text, arguments, URL paths, server names, and environment-key names can still contain a secret. A change that exists only in an omitted field does not appear in `hbm hosts diff`.
+
+A URL query, fragment, or userinfo is dropped before publication. The URL class also drops a default port, so `https://example.com:443/mcp` is stored as `https://example.com/mcp`.
+
+`complete` means every scanned slot was read or was cleanly absent, and every entry was classified. Zero declarations use the summary `zero declarations in scanned slots`. Standard output is that status word.
+
+`--repo` records whether a known command or argument points inside that directory. The check does not list the repository's tools.
+
+A similarity group contains two or more declarations with the same published command and arguments. The DOT label is `same published command and arguments`.
+
+`hbm hosts diff` pairs declarations by id. The id is the host, the scope, the slot id, and the server name. An added or removed entry counts when the other slot was read or absent. Otherwise the result is `indeterminate`. A field that moves between `known` and `unknown` is `resolution-changed`.
+
+Exit `0` means every slot is read or absent and every entry is classified. Exit `2` means a slot or entry is unresolved. `--allow-incomplete` changes the exit code and leaves `status` as `incomplete`. Exit `1` means bad flags, an unreadable project, repo, or home, an unwritable output directory, a symlink at the output path, an output path that is a file just read, or an invalid diff. `--fail-on-change` returns `1` when a declaration changed. That result comes before exit `2`.
+
+`schema/host-census.schema.json` and `schema/host-diff.schema.json` are the JSON contracts. This command leaves `inventory.json` and the source recognition version unchanged.
+
 ### CLI flags
 
 | Scope | Flag | Effect |
@@ -350,6 +391,9 @@ Read [COVERAGE.md](COVERAGE.md) for roots, traversal, exclusions, the closed pat
 | Analyze, diff, and compare | `--allow-incomplete` | Return `0` for an incomplete analysis or comparison; the artifact retains `status: "incomplete"` |
 | Diff and compare | `--fail-on-change` | Return `1` when the diff contains semantic changes, including an incomplete comparison with changes |
 | Diff and compare | `--policy <file>` | Return `1` when a policy rule matches a capability change |
+| Hosts | `--project-only` | Skip the current user's Claude, Cursor, and Codex files |
+| Hosts | `--svg` | Write `hosts.svg`. Without this flag the command does not start Graphviz |
+| Hosts | `--repo <dir>` | Record whether a known command or argument points inside this directory |
 | Global | `--help`, `-h` | Print command usage and exit `0` |
 | Global | `--version`, `-v` | Print the producer version and exit `0` |
 
@@ -366,6 +410,10 @@ Analyze and compare accept repeated `--root <path>` flags. Compare applies that 
 | Diff | `2` | Incomplete or indeterminate comparison without `--allow-incomplete` and without a `--fail-on-change` failure |
 | Diff | `0` | Complete comparison, or an allowed incomplete comparison without a `--fail-on-change` failure |
 | Compare | `0`, `1`, `2` | Same meanings as diff. Exit `1` also covers nested directories, a write into either tree, and an aborted analysis |
+| Hosts | `0` | Every scanned slot is read or absent, and every entry is classified |
+| Hosts | `2` | A slot or entry is unresolved, unless `--allow-incomplete` is set |
+| Hosts | `1` | Bad flags, unreadable project, repo, or home, unwritable output, symlink output, or output collision |
+| Hosts diff | `0`, `1`, `2` | Same order as source diff. `--fail-on-change` returns `1` before the incomplete exit `2` |
 
 ### Open-source validation
 

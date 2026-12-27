@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import { describe, expect, it } from "vitest";
 import { HOST_MATRIX_VERSION, SLOT_SPECS } from "../src/hosts/matrix.ts";
 
@@ -19,5 +20,16 @@ describe("host matrix", () => {
       "cursor-project",
       "cursor-user",
     ]);
+  });
+
+  it("documents the command, the private output, and the slot list", () => {
+    const readme = fs.readFileSync(new URL("../README.md", import.meta.url), "utf8");
+    const coverage = fs.readFileSync(new URL("../COVERAGE.md", import.meta.url), "utf8");
+    expect(readme).toContain("hbm hosts --project");
+    expect(readme).toContain("mode `0600`");
+    expect(readme).toContain("does not start those servers");
+    expect(readme).toContain("same published command and arguments");
+    expect(coverage).toContain("host-v1");
+    expect(coverage).toContain("missing_table");
   });
 });

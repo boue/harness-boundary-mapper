@@ -6,6 +6,7 @@ import { analyzeRepository } from "./analyze.js";
 import { compareRepositories } from "./compare.js";
 import { assertValidCapabilityDiff, diffInventories, renderCapabilityDiff, type CapabilityDiff } from "./diff.js";
 import { evaluatePolicy, loadPolicyFile } from "./policy.js";
+import { HOSTS_CENSUS_USAGE, HOSTS_DIFF_USAGE, runHostsCommand } from "./hosts/cli.js";
 import { AnalyzerAbortError, PRODUCER_VERSION, type Inventory } from "./types.js";
 
 interface CliOptions {
@@ -210,6 +211,8 @@ function usageText(): string {
   return "Usage: harness-boundary-mapper --target <repo> --out <dir> [--root <path>] [--no-svg] [--allow-incomplete]\n" +
     "       harness-boundary-mapper diff --base <inventory.json> --head <inventory.json> [--format json|markdown] [--out <file>] [--allow-incomplete] [--fail-on-change] [--policy <file>]\n" +
     "       harness-boundary-mapper compare --base-dir <repo> --head-dir <repo> --out <dir> [--root <path>] [--no-svg] [--format json|markdown] [--allow-incomplete] [--fail-on-change] [--policy <file>]\n" +
+    `       ${HOSTS_CENSUS_USAGE}\n` +
+    `       ${HOSTS_DIFF_USAGE}\n` +
     "       harness-boundary-mapper --help | --version\n";
 }
 
@@ -221,6 +224,7 @@ function printUsage(): void {
  * Runs the read-only analyzer CLI.
  */
 export function runCli(argv: string[]): number {
+  if (argv[0] === "hosts") return runHostsCommand(argv.slice(1));
   if (argv.includes("--help") || argv.includes("-h")) {
     process.stdout.write(usageText());
     return 0;

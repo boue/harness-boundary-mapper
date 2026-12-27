@@ -81,4 +81,29 @@ describe("agent skill", () => {
     expect(plugin.source).toBe("./skills/harness-boundary-mapper");
     expect(fs.existsSync(path.join(packageRoot, plugin.source, "SKILL.md"))).toBe(true);
   });
+
+  it("explains how to install the skill for each harness", () => {
+    const readme = fs.readFileSync(path.join(packageRoot, "README.md"), "utf8");
+    const section = readme.slice(readme.indexOf("## Agent skill"), readme.indexOf("## Why Harness Boundary Mapper exists"));
+    expect(section).toContain("npx skills add boue/harness-boundary-mapper --skill harness-boundary-mapper -a claude-code -a codex -a grok");
+    expect(section).toContain("npx skills update harness-boundary-mapper");
+    expect(section).toContain("npx skills sync -a claude-code -a codex -a grok");
+    expect(section).toContain("-a cursor");
+    expect(section).toContain("-a gemini-cli");
+    expect(section).toContain("-a github-copilot");
+    expect(section).toContain("-a opencode");
+    expect(section).toContain(".claude/skills/");
+    expect(section).toContain("~/.claude/skills/");
+    expect(section).toContain(".agents/skills/");
+    expect(section).toContain("~/.agents/skills/");
+    expect(section).toContain("~/.codex/skills");
+    expect(section).toContain("$skill-installer install https://github.com/boue/harness-boundary-mapper/tree/main/skills/harness-boundary-mapper");
+    expect(section).toContain("claude plugin marketplace add boue/harness-boundary-mapper");
+    expect(section).toContain("claude plugin install harness-boundary-mapper@boue-harness-boundary-mapper");
+    expect(section).toContain("/harness-boundary-mapper");
+    expect(section).toContain("$harness-boundary-mapper");
+    expect(section).toContain("/harness-boundary-mapper:harness-boundary-mapper");
+    expect(section).toContain("Node.js 22.20");
+    expect(section).not.toContain("72d4b12");
+  });
 });

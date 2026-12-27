@@ -82,7 +82,63 @@ hbm compare \
 
 The included [Harness Boundary Mapper skill](skills/harness-boundary-mapper/SKILL.md) guides a coding agent through a capability review. It triggers on tool-registration, handler, permission, state, network, and process changes. The agent runs a checkout of this repository, or an `hbm` command already installed at the pinned version. It leaves the project under review unchanged, reads the inventory and the diff, and writes a summary a person can check.
 
-Copy `skills/harness-boundary-mapper` into your agent's skills directory to use it.
+The skill source is the folder `skills/harness-boundary-mapper/`. Install that folder into the directory the harness reads.
+
+### Skills CLI
+
+The [skills CLI](https://github.com/vercel-labs/skills) needs Node.js 22.20 or newer. From the project that should gain the skill:
+
+```bash
+npx skills add boue/harness-boundary-mapper --skill harness-boundary-mapper -a claude-code -a codex -a grok
+```
+
+Add `-g` to install the skill for every project on the machine. The current project is the default. After this repository changes, run:
+
+```bash
+npx skills update harness-boundary-mapper
+```
+
+| Harness | Flag | Project directory | User directory |
+| --- | --- | --- | --- |
+| Claude Code | `-a claude-code` | `.claude/skills/` | `~/.claude/skills/` |
+| Codex, Grok Build, Cursor, Gemini CLI, GitHub Copilot, OpenCode | `-a codex`, `-a grok`, `-a cursor`, `-a gemini-cli`, `-a github-copilot`, `-a opencode` | `.agents/skills/` | `~/.agents/skills/` |
+
+Codex also reads `.agents/skills` in each parent directory up to the repository root. Other `--agent` names are in the [skills CLI agent table](https://github.com/vercel-labs/skills/blob/main/docs/agents.md).
+
+Claude Code calls the installed skill with `/harness-boundary-mapper`. Codex calls it with `$harness-boundary-mapper`. From Codex CLI 0.176, the initial skill list shows the name and the path.
+
+### Codex skill installer
+
+In Codex, ask for:
+
+```text
+$skill-installer install https://github.com/boue/harness-boundary-mapper/tree/main/skills/harness-boundary-mapper
+```
+
+The installer writes `$CODEX_HOME/skills/harness-boundary-mapper`. The default directory is `~/.codex/skills`. Codex reads `.agents/skills` and `~/.agents/skills`. Use the skills CLI with `-a codex` for those directories.
+
+### Claude Code marketplace
+
+```bash
+claude plugin marketplace add boue/harness-boundary-mapper
+claude plugin install harness-boundary-mapper@boue-harness-boundary-mapper
+```
+
+The marketplace file is `.claude-plugin/marketplace.json`. The plugin skill command is `/harness-boundary-mapper:harness-boundary-mapper`. A skill in `.claude/skills/` keeps the command `/harness-boundary-mapper`.
+
+### npm package
+
+When `@boue/harness-boundary-mapper` is already installed, sync the skill folder that the package ships:
+
+```bash
+npx skills sync -a claude-code -a codex -a grok
+```
+
+The package includes `skills/harness-boundary-mapper`. Installing the package from GitHub Packages needs a token with `read:packages`. `npx skills add boue/harness-boundary-mapper` uses the public GitHub repository and needs no package token.
+
+### Copy the folder
+
+Copy `skills/harness-boundary-mapper` into the project directory or the user directory from the table. Keep the folder name `harness-boundary-mapper`, with `SKILL.md` directly inside it.
 
 ## Why Harness Boundary Mapper exists
 

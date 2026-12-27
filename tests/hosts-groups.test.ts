@@ -6,6 +6,7 @@ import { collectHostCensus } from "../src/hosts/collect.ts";
 import { renderHostsDot } from "../src/hosts/dot.ts";
 import { buildGroups } from "../src/hosts/groups.ts";
 import type { HostDeclaration } from "../src/hosts/types.ts";
+import { fixturePath } from "./helpers.ts";
 
 const roots: string[] = [];
 
@@ -87,6 +88,39 @@ describe("host similarity groups", () => {
     expect(dot).toContain("bad name\\\"");
     expect(dot).not.toContain("bad\nname");
     expect(dot.split("->")).toHaveLength(3);
+  });
+
+  it("reads the customer-ops fixture into one command group", () => {
+    const home = fs.mkdtempSync(path.join(os.tmpdir(), "hbm-hosts-home-"));
+    roots.push(home);
+    const { census } = collectHostCensus({
+      projectPath: fixturePath("customer-ops-agent"),
+      homeDir: home,
+      env: {},
+      projectOnly: true,
+    });
+    expect(census.status).toBe("complete");
+    expect(census.summary).toBe("declarations found");
+    expect(census.declarations.map((item) => `${item.host} ${item.scope} ${item.name}`).sort()).toEqual([
+      "claude project crm",
+      "claude project payments",
+      "codex project crm",
+      "codex project payments",
+      "cursor project crm",
+      "cursor project notes",
+    ]);
+    const crm = census.declarations.filter((item) => item.name === "crm");
+    expect(crm.every((item) => item.command.status === "known" && item.command.value === "node")).toBe(true);
+    expect(crm.every((item) => item.arguments.status === "known" && item.arguments.value?.join(" ") === "servers/crm.js")).toBe(true);
+    expect(census.groups).toHaveLength(1);
+    expect(census.groups[0]?.label).toBe("same published command and arguments");
+    expect(census.groups[0]?.memberIds).toEqual(crm.map((item) => item.id).sort((left, right) => left.localeCompare(right)));
+    const payments = census.declarations.filter((item) => item.name === "payments");
+    expect(payments.map((item) => item.url.value).sort()).toEqual([
+      "https://payments.example.com/mcp",
+      "https://payments.example.com/mcp",
+    ]);
+    expect(census.groups[0]?.memberIds.some((id) => payments.some((item) => item.id === id))).toBe(false);
   });
 });
 

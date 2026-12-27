@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "crm": {
+      "command": "node",
+      "args": ["servers/crm.js"]
+    },
+    "payments": {
+      "url": "https://payments.example.com/mcp"
+    }
+  }
+}

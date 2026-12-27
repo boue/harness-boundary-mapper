@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "crm": {
+      "command": "node",
+      "args": ["servers/crm.js"]
+    },
+    "notes": {
+      "command": "node",
+      "args": ["servers/notes.js"]
+    }
+  }
+}

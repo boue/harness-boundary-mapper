@@ -29,7 +29,7 @@ describe("compare", () => {
       baseInventory: "base/inventory.json",
       headInventory: "head/inventory.json",
       diff: "capability-diff.json",
-      recognitionVersion: "ts-core-v1",
+      recognitionVersion: "ts-core-v2",
       status: "complete",
     });
     expect(snapshotTree(target)).toEqual(before);

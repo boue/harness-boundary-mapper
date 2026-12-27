@@ -12,7 +12,7 @@ The source product for the idea is the public description of [zz-plant/ambit](ht
 
 The census is a ledger of MCP server declarations found in a frozen list of slots. It is not the set of servers the editor will load. It is not an outage map.
 
-- The source inventory says what one TypeScript repository can touch. It stays schema `2.0.0` and recognition `ts-core-v1`.
+- The source inventory says what one TypeScript repository can touch. It stays schema `2.0.0`. The recognition version is the source matrix version.
 - The host census says which declarations were found in the scanned slots.
 - A path check can say that a command or argument points inside a repository the caller names. It does not attach that repository's tools to the declaration.
 

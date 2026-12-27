@@ -2,7 +2,7 @@
   "schemaVersion": "2.0.0",
   "analyzer": {
     "producerVersion": "1.1.0",
-    "recognitionVersion": "ts-core-v1"
+    "recognitionVersion": "ts-core-v2"
   },
   "status": "complete",
   "repository": {

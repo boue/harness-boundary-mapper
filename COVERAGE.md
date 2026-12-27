@@ -44,9 +44,9 @@ Negative examples: test files, story files, unused exported helpers, type-only e
 
 ### Tool registrations
 
-Supported: object or array literals passed to `registerTool`, `addTool`, or `tools: [...]` whose elements have a static `name` and a handler identifier or function; MCP-style `.tool("name", …)` with a literal name.
+Supported: object or array literals passed to `registerTool`, `addTool`, or `tools: [...]` whose elements have a static `name` and a handler identifier or function; MCP-style `.tool("name", …)` with a literal name; a direct `tool({ name, execute })` call that has a `name` property and a `handler`, `execute`, `run`, or `fn` property. The name may be a string literal or one same-file `const` whose initializer is a string literal, including a shorthand property.
 
-Negative examples: generic plugin maps with no tool-shaped fields; comments or docs mentioning tools. Dynamic `registerTool(name, …)` records the site and marks the name `unknown` with reason `dynamic_tool_name`.
+Negative examples: generic plugin maps with no tool-shaped fields; comments or docs mentioning tools; a direct `tool(...)` call that is not that object shape. A `let` binding, a parameter, an import, a destructuring binding, and any other computed name stay `unknown` with reason `dynamic_tool_name`.
 
 ### State access
 

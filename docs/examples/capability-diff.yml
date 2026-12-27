@@ -1,0 +1,31 @@
+# Copy this file to .github/workflows/capability-diff.yml.
+# Keep docs/examples/policy.json at that path, or change --policy.
+# Exit 1 means the policy matched. Exit 2 means the inventory is incomplete.
+# The job does not pass --allow-incomplete. An unknown finding stays a failed check.
+name: capability-diff
+
+on:
+  pull_request:
+
+jobs:
+  diff:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check out the two revisions
+        run: |
+          git worktree add --detach /tmp/hbm-base ${{ github.event.pull_request.base.sha }}
+          git worktree add --detach /tmp/hbm-head ${{ github.event.pull_request.head.sha }}
+      - name: Fail when a tool gains a process call
+        run: |
+          npx --yes github:boue/harness-boundary-mapper -- compare \
+            --base-dir /tmp/hbm-base \
+            --head-dir /tmp/hbm-head \
+            --out /tmp/hbm-diff \
+            --no-svg \
+            --policy docs/examples/policy.json

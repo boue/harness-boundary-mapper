@@ -57,7 +57,7 @@ try {
   }
 
   const inventory = JSON.parse(fs.readFileSync(path.join(outputDir, "inventory.json"), "utf8"));
-  if (inventory.schemaVersion !== "2.0.0" || inventory.analyzer?.recognitionVersion !== "ts-core-v1" || inventory.status !== "complete") {
+  if (inventory.schemaVersion !== "2.0.0" || inventory.analyzer?.recognitionVersion !== "ts-core-v2" || inventory.status !== "complete") {
     throw new Error("Packed CLI produced an invalid inventory header");
   }
   if (!fs.existsSync(path.join(outputDir, "graph.dot"))) {

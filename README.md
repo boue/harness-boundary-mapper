@@ -344,7 +344,7 @@ hbm diff \
   --format markdown
 ```
 
-The included [example policy](docs/examples/policy.json) rejects new process execution and changed payment exposures without permission evidence:
+The included [example policy](docs/examples/policy.json) rejects new process execution and changed payment exposures without permission evidence. A pull request can run that rule. Copy [docs/examples/capability-diff.yml](docs/examples/capability-diff.yml) to `.github/workflows/capability-diff.yml` and keep the policy file at `docs/examples/policy.json`. The job exits `1` when the policy matches. It exits `2` when the inventory is incomplete.
 
 ```json
 {

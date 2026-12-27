@@ -1,5 +1,7 @@
 # Copy this file to .github/workflows/capability-diff.yml.
 # Keep docs/examples/policy.json at that path, or change --policy.
+# Both directories are revisions of the repository under test.
+# The job does not read the runner's home directory and does not start an MCP server.
 # Exit 1 means the policy matched. Exit 2 means the inventory is incomplete.
 # The job does not pass --allow-incomplete. An unknown finding stays a failed check.
 name: capability-diff

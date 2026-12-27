@@ -4,15 +4,15 @@
 
 Copyright (c) 2026 Germain Boue
 
-**Map the repository boundary and the declared MCP servers before an agent runs.**
+**Check a repository before its pull request merges.**
 
-Harness Boundary Mapper is read-only. It gives two views of one TypeScript workspace.
+Harness Boundary Mapper is read-only. It checks the TypeScript repository you point it at.
 
-The source view maps entry points, tool registrations, state access, network calls, process execution, and permission checks. It writes a source-linked JSON inventory and a Graphviz diagram. Dynamic behavior is recorded as `unknown`. The target agent is never executed.
+It maps entry points, tool registrations, state access, network calls, process execution, and permission checks. It writes a source-linked JSON inventory and a Graphviz diagram. Dynamic behavior is recorded as `unknown`. The target agent is never executed.
 
-The host view reads MCP server declarations. It reads the current user's Claude, Cursor, and Codex config files. It also reads the project files in the workspace you name. `hbm hosts` writes that census as `host-census.json` and `hosts.dot`. It does not start those servers.
+`compare` reads two revisions of that repository. The example policy fails the job when the code gains a visible process call. An unknown name or destination keeps the job at exit `2`.
 
-Read the two views together. The inventory shows what the repository code can reach. The census shows which servers the scanned slots declare. The census does not attach those servers to the inventory tools. Declarations in the scanned slots are not the servers an editor loads. An editor can load other servers from places this command does not read.
+`hbm hosts --project-only` reads the MCP files committed in that repository. It writes `host-census.json` and `hosts.dot`. It does not start those servers. The current user's Claude, Cursor, and Codex files are a machine snapshot. They are not part of this repository check. Declarations in the scanned slots are not the servers an editor loads.
 
 ## Quick start
 
@@ -32,14 +32,6 @@ Optional `--root` flags add extra entry files or directories.
 
 The analyzer writes only to `--out`, which must be outside the target repository. It parses source and project metadata without installing, compiling, or running the target.
 
-To read editor MCP declarations with no token, use the same package. Put `--` before `hosts`.
-
-```bash
-npx --yes github:boue/harness-boundary-mapper -- hosts --project /path/to/agent-repo --out /tmp/hbm-hosts
-```
-
-This run reads the current user's Claude, Cursor, and Codex files. Add `--project-only` to skip those files. It writes `host-census.json` and `hosts.dot` in mode `0600`. It does not start those servers. Pass `--svg` to also write `hosts.svg`. Without `--svg`, Graphviz does not start.
-
 ### 2. Install into a project
 
 To add the analyzer as a development dependency without a token:
@@ -58,10 +50,23 @@ Then run:
 
 ```bash
 npm exec -- harness-boundary-mapper --target /path/to/agent-repo --out /tmp/hbm-out
-npm exec -- harness-boundary-mapper hosts --project /path/to/agent-repo --out /tmp/hbm-hosts
 ```
 
-A project install also provides the `hbm` command. The `npx` command from step 1 accepts the same subcommands after `--`. `hosts` uses that same install. The default run reads the current user's Claude, Cursor, and Codex files. `--project-only` skips those files.
+Copy [docs/examples/capability-diff.yml](docs/examples/capability-diff.yml) to `.github/workflows/capability-diff.yml`. Keep [docs/examples/policy.json](docs/examples/policy.json) at that path. The job compares the pull request with its base. It exits `1` when the policy matches. It exits `2` when the inventory is incomplete.
+
+To list the MCP files committed in the same repository, put `--` before `hosts` and pass `--project-only`:
+
+```bash
+npx --yes github:boue/harness-boundary-mapper -- hosts --project /path/to/agent-repo --out /tmp/hbm-hosts --project-only
+```
+
+It writes `host-census.json` and `hosts.dot` in mode `0600`. It does not start those servers. A project install also provides the `hbm` command:
+
+```bash
+npm exec -- harness-boundary-mapper hosts --project /path/to/agent-repo --out /tmp/hbm-hosts --project-only
+```
+
+The `npx` command from step 1 accepts the same subcommands after `--`. Without `--project-only`, `hosts` also reads the current user's Claude, Cursor, and Codex files. That read is a machine snapshot.
 
 A registry install from GitHub Packages still needs a classic personal access token with `read:packages`. In the project that will use the package, add this `.npmrc`:
 
@@ -112,15 +117,15 @@ hbm compare \
 
 `compare` writes `base/inventory.json`, `head/inventory.json`, `capability-diff.json`, `capability-diff.md` when markdown is requested, and `compare.json` last. A directory without `compare.json` is not a finished comparison.
 
-### 5. Read editor MCP declarations
+### 5. Read MCP files committed in the repository
 
-`hbm hosts` reads MCP server declarations from the current user's Claude, Cursor, and Codex config files. It writes `host-census.json` and `hosts.dot`. It does not start those servers.
+`hbm hosts --project-only` reads the MCP files in the repository you name. It writes `host-census.json` and `hosts.dot`. It does not start those servers.
 
 ```bash
 hbm hosts --project /path/to/agent-repo --out /tmp/hbm-hosts --project-only
 ```
 
-`--project` is the workspace root you name. `--project-only` skips the user config files. The census lists declarations in the scanned slots. An editor can load other servers from places this command does not read. See [Host census](#host-census).
+`--project` is the repository root. The census lists declarations in those project files. Declarations in the scanned slots are not the servers an editor loads. Without `--project-only`, the command also reads the current user's Claude, Cursor, and Codex files. That read is a machine snapshot. See [Host census](#host-census).
 
 ## Agent skill
 
@@ -312,7 +317,7 @@ A run without `--project-only` also reads the current user's Claude, Cursor, and
 | Category | Meaning |
 | --- | --- |
 | Entry points | Package `main` / `module` / `bin` / `exports`, root files, exported `main` / `cli` / `start`, `process.argv` bootstrap, and HTTP listen/setup in a root file |
-| Tool registrations | `registerTool`, `addTool`, `tools: [...]`, and MCP-style `.tool("name", ...)` with statically visible names and handlers |
+| Tool registrations | `registerTool`, `addTool`, `tools: [...]`, MCP-style `.tool("name", ...)`, and a direct `tool({ name, execute })` call. A name is a string literal or one same-file `const` string. A computed name stays `unknown`. |
 | State access | `fs` read/write, `localStorage` / `sessionStorage`, and `get` / `set` / `put` / `delete` on identifiers named as stores, caches, or databases |
 | Network calls | `fetch`, `axios`, `got`, `http.request`, `https.request`, and `undici` request calls |
 | Process execution | Bound `child_process` / `node:child_process` execution APIs and imported `execa`, with static command and argument evidence |

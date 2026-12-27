@@ -110,18 +110,58 @@ try {
     throw new Error("Packed hbm compare produced an invalid session");
   }
 
+  const hostsHome = path.join(tempRoot, "hosts-home");
+  const hostsProject = path.join(tempRoot, "hosts-project");
+  const hostsOut = path.join(tempRoot, "hosts-out");
+  fs.mkdirSync(hostsHome);
+  fs.mkdirSync(hostsProject);
+  const hostsEnv = { ...process.env, HOME: hostsHome, USERPROFILE: hostsHome };
+  delete hostsEnv.CLAUDE_CONFIG_DIR;
+  delete hostsEnv.CODEX_HOME;
+  const hosts = run(hbmExecutable, ["hosts", "--project", hostsProject, "--out", hostsOut], {
+    cwd: consumerDir,
+    env: hostsEnv,
+  });
+  if (hosts.stdout.trim() !== "complete") {
+    throw new Error(`Unexpected hosts output: ${hosts.stdout}${hosts.stderr ?? ""}`);
+  }
+  const hostCensus = JSON.parse(fs.readFileSync(path.join(hostsOut, "host-census.json"), "utf8"));
+  if (hostCensus.schemaVersion !== "1.0.0" || hostCensus.hostMatrixVersion !== "host-v1" || hostCensus.status !== "complete") {
+    throw new Error("Packed hosts command produced an invalid census");
+  }
+  if (!fs.existsSync(path.join(hostsOut, "hosts.dot"))) {
+    throw new Error("Packed hosts command did not emit hosts.dot");
+  }
+  if (fs.existsSync(path.join(hostsOut, "hosts.svg"))) {
+    throw new Error("Packed hosts command emitted SVG without --svg");
+  }
+  const hostsDiff = run(hbmExecutable, [
+    "hosts",
+    "diff",
+    "--base",
+    path.join(hostsOut, "host-census.json"),
+    "--head",
+    path.join(hostsOut, "host-census.json"),
+  ], { cwd: consumerDir });
+  const hostDiff = JSON.parse(hostsDiff.stdout);
+  if (hostDiff.status !== "complete" || hostDiff.changes.length !== 0) {
+    throw new Error("Packed hosts diff produced an invalid comparison");
+  }
+
   run(
     process.execPath,
     [
       "--input-type=module",
       "-e",
       `import { createRequire } from "node:module";
-import { analyzeRepository, compareRepositories, diffInventories, SCHEMA_VERSION } from "@boue/harness-boundary-mapper";
+import { analyzeRepository, collectHostCensus, compareRepositories, diffHostCensuses, diffInventories, HOST_MATRIX_VERSION, SCHEMA_VERSION } from "@boue/harness-boundary-mapper";
 const require = createRequire(process.cwd() + "/package.json");
 const schema = require("@boue/harness-boundary-mapper/schema/inventory.schema.json");
 const diffSchema = require("@boue/harness-boundary-mapper/schema/capability-diff.schema.json");
 const policySchema = require("@boue/harness-boundary-mapper/schema/policy.schema.json");
-if (typeof analyzeRepository !== "function" || typeof compareRepositories !== "function" || typeof diffInventories !== "function" || SCHEMA_VERSION !== "2.0.0" || !schema.$id.includes("boue/harness-boundary-mapper") || !diffSchema.$id.includes("boue/harness-boundary-mapper") || !policySchema.$id.includes("boue/harness-boundary-mapper")) {
+const hostSchema = require("@boue/harness-boundary-mapper/schema/host-census.schema.json");
+const hostDiffSchema = require("@boue/harness-boundary-mapper/schema/host-diff.schema.json");
+if (typeof analyzeRepository !== "function" || typeof compareRepositories !== "function" || typeof diffInventories !== "function" || typeof collectHostCensus !== "function" || typeof diffHostCensuses !== "function" || SCHEMA_VERSION !== "2.0.0" || HOST_MATRIX_VERSION !== "host-v1" || !schema.$id.includes("boue/harness-boundary-mapper") || !diffSchema.$id.includes("boue/harness-boundary-mapper") || !policySchema.$id.includes("boue/harness-boundary-mapper") || !hostSchema.$id.includes("boue/harness-boundary-mapper") || !hostDiffSchema.$id.includes("boue/harness-boundary-mapper")) {
   throw new Error("Package exports failed smoke verification");
 }`,
     ],

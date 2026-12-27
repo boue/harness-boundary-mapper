@@ -82,6 +82,16 @@ describe("agent skill", () => {
     expect(fs.existsSync(path.join(packageRoot, plugin.source, "SKILL.md"))).toBe(true);
   });
 
+  it("documents a no-token try command before the registry install", () => {
+    const readme = fs.readFileSync(path.join(packageRoot, "README.md"), "utf8");
+    const section = readme.slice(0, readme.indexOf("## Agent skill"));
+    const tryCommand =
+      "npx --yes github:boue/harness-boundary-mapper -- --target /path/to/agent-repo --out /tmp/hbm-out";
+    expect(section).toContain(tryCommand);
+    expect(section).toContain("npm install --save-dev github:boue/harness-boundary-mapper");
+    expect(section.indexOf(tryCommand)).toBeLessThan(section.indexOf("read:packages"));
+  });
+
   it("explains how to install the skill for each harness", () => {
     const readme = fs.readFileSync(path.join(packageRoot, "README.md"), "utf8");
     const section = readme.slice(readme.indexOf("## Agent skill"), readme.indexOf("## Why Harness Boundary Mapper exists"));

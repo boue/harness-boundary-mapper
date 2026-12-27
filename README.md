@@ -12,11 +12,45 @@ Use it to review an agent's capabilities, audit permission evidence, and give co
 
 ## Quick start
 
-Requires Node.js 20 or newer. Graphviz `dot` on `PATH` is optional for rendering SVG; JSON and DOT are always written.
+Requires Node.js 20 or newer. Graphviz `dot` on `PATH` is optional for rendering SVG. JSON and DOT are always written.
 
-### 1. Install
+### 1. Try it
 
-Install `@boue/harness-boundary-mapper` from GitHub Packages. In the project that will use it, add this `.npmrc` and a classic personal access token with `read:packages`:
+This command needs no GitHub token and no project install. The first run clones the public repository and builds the analyzer. Later runs use the npm cache.
+
+```bash
+npx --yes github:boue/harness-boundary-mapper -- --target /path/to/agent-repo --out /tmp/hbm-out
+```
+
+Put `--` before `--target`. npm then passes the analyzer flags through.
+
+Optional `--root` flags add extra entry files or directories.
+
+The analyzer writes only to `--out`, which must be outside the target repository. It parses source and project metadata without installing, compiling, or running the target.
+
+### 2. Install into a project
+
+To add the analyzer as a development dependency without a token:
+
+```bash
+npm install --save-dev github:boue/harness-boundary-mapper
+```
+
+Pin a commit when the revision must stay fixed:
+
+```bash
+npm install --save-dev github:boue/harness-boundary-mapper#COMMIT_SHA
+```
+
+Then run:
+
+```bash
+npm exec -- harness-boundary-mapper --target /path/to/agent-repo --out /tmp/hbm-out
+```
+
+A project install also provides the `hbm` command. The `npx` command from step 1 accepts the same subcommands after `--`.
+
+A registry install from GitHub Packages still needs a classic personal access token with `read:packages`. In the project that will use the package, add this `.npmrc`:
 
 ```text
 @boue:registry=https://npm.pkg.github.com
@@ -26,22 +60,6 @@ Install `@boue/harness-boundary-mapper` from GitHub Packages. In the project tha
 ```bash
 npm install --save-dev @boue/harness-boundary-mapper
 ```
-
-For a pinned Git installation that does not use the package registry, use:
-
-```bash
-npm install --save-dev github:boue/harness-boundary-mapper#COMMIT_SHA
-```
-
-### 2. Map an agent repository
-
-```bash
-npm exec -- harness-boundary-mapper --target /path/to/agent-repo --out /tmp/hbm-out
-```
-
-Optional `--root` flags add extra entry files or directories.
-
-The analyzer writes only to `--out`, which must be outside the target repository. It parses source and project metadata without installing, compiling, or running the target.
 
 ### 3. Inspect the boundaries
 

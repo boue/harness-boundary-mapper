@@ -1,0 +1,14 @@
+{
+  "name": "boue-harness-boundary-mapper",
+  "description": "Capability review skill for one TypeScript agent repository.",
+  "owner": {
+    "name": "Germain Boue"
+  },
+  "plugins": [
+    {
+      "name": "harness-boundary-mapper",
+      "source": "./skills/harness-boundary-mapper",
+      "description": "Review TypeScript agent capabilities before merging changes."
+    }
+  ]
+}

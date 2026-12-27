@@ -65,4 +65,20 @@ describe("agent skill", () => {
     expect(fs.existsSync(path.join(packageRoot, ".cursor/skills"))).toBe(false);
     expect(fs.existsSync(path.join(packageRoot, ".codex/skills"))).toBe(false);
   });
+
+  it("points the Claude Code marketplace at the skill folder", () => {
+    const marketplacePath = path.join(packageRoot, ".claude-plugin", "marketplace.json");
+    const marketplace = JSON.parse(fs.readFileSync(marketplacePath, "utf8")) as {
+      name: string;
+      owner: { name: string };
+      plugins: Array<{ name: string; source: string }>;
+    };
+    expect(marketplace.name).toBe("boue-harness-boundary-mapper");
+    expect(marketplace.owner.name).toBe("Germain Boue");
+    expect(marketplace.plugins).toHaveLength(1);
+    const plugin = marketplace.plugins[0];
+    expect(plugin.name).toBe("harness-boundary-mapper");
+    expect(plugin.source).toBe("./skills/harness-boundary-mapper");
+    expect(fs.existsSync(path.join(packageRoot, plugin.source, "SKILL.md"))).toBe(true);
+  });
 });

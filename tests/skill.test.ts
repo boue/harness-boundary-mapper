@@ -48,4 +48,21 @@ describe("agent skill", () => {
     expect(source).toContain("uncommitted files were left out");
     expect(fs.existsSync(path.join(packageRoot, "docs", "examples", "policy.json"))).toBe(true);
   });
+
+  it("keeps one skill folder that installers can address by name", () => {
+    const source = fs.readFileSync(skillPath, "utf8");
+    const name = source.match(/^name: (\S+)$/m)?.[1];
+    const description = source.match(/^description: (\S.*)$/m)?.[1];
+    expect(name).toBe("harness-boundary-mapper");
+    expect(path.basename(path.dirname(skillPath))).toBe(name);
+    expect(description).toBeTruthy();
+    expect(description!.length).toBeLessThanOrEqual(1024);
+    expect(name).toMatch(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+    const pkg = JSON.parse(fs.readFileSync(path.join(packageRoot, "package.json"), "utf8")) as { files: string[] };
+    expect(pkg.files).toContain("skills");
+    expect(fs.existsSync(path.join(packageRoot, ".claude/skills"))).toBe(false);
+    expect(fs.existsSync(path.join(packageRoot, ".agents/skills"))).toBe(false);
+    expect(fs.existsSync(path.join(packageRoot, ".cursor/skills"))).toBe(false);
+    expect(fs.existsSync(path.join(packageRoot, ".codex/skills"))).toBe(false);
+  });
 });

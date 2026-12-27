@@ -1,0 +1,171 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://raw.githubusercontent.com/boue/harness-boundary-mapper/main/schema/host-census.schema.json",
+  "title": "HostCensus",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "hostMatrixVersion",
+    "projectPath",
+    "status",
+    "summary",
+    "limitations",
+    "notScanned",
+    "slots",
+    "declarations",
+    "groups"
+  ],
+  "properties": {
+    "schemaVersion": { "type": "string", "const": "1.0.0" },
+    "hostMatrixVersion": { "type": "string", "minLength": 1 },
+    "projectPath": { "type": "string", "minLength": 1 },
+    "status": { "type": "string", "enum": ["complete", "incomplete"] },
+    "summary": {
+      "type": "string",
+      "enum": ["zero declarations in scanned slots", "declarations found"]
+    },
+    "limitations": { "type": "array", "items": { "type": "string" } },
+    "notScanned": { "type": "array", "items": { "type": "string" } },
+    "slots": { "type": "array", "items": { "$ref": "#/definitions/slot" } },
+    "declarations": { "type": "array", "items": { "$ref": "#/definitions/declaration" } },
+    "groups": { "type": "array", "items": { "$ref": "#/definitions/group" } }
+  },
+  "definitions": {
+    "slotId": {
+      "type": "string",
+      "enum": [
+        "claude-project",
+        "claude-user",
+        "claude-local",
+        "cursor-project",
+        "cursor-user",
+        "codex-project",
+        "codex-user"
+      ]
+    },
+    "host": { "type": "string", "enum": ["claude", "cursor", "codex"] },
+    "scope": { "type": "string", "enum": ["local", "project", "user"] },
+    "slot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "host", "scope", "outcome"],
+      "properties": {
+        "id": { "$ref": "#/definitions/slotId" },
+        "host": { "$ref": "#/definitions/host" },
+        "scope": { "$ref": "#/definitions/scope" },
+        "outcome": { "type": "string", "enum": ["read", "absent", "unresolved"] },
+        "code": {
+          "type": "string",
+          "enum": [
+            "unreadable",
+            "symlink_escape",
+            "not_regular",
+            "too_large",
+            "invalid_text",
+            "missing_table",
+            "codex_home_missing"
+          ]
+        }
+      }
+    },
+    "stringField": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": { "type": "string", "enum": ["known", "unknown", "not_applicable"] },
+        "value": { "type": "string" }
+      }
+    },
+    "stringListField": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": { "type": "string", "enum": ["known", "unknown", "not_applicable"] },
+        "value": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "boolField": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": { "type": "string", "enum": ["known", "unknown", "not_applicable"] },
+        "value": { "type": "boolean" }
+      }
+    },
+    "urlField": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": { "type": "string", "enum": ["known", "unknown", "not_applicable"] },
+        "value": { "type": "string" },
+        "stripped": { "type": "boolean" }
+      }
+    },
+    "transportField": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": { "type": "string", "enum": ["known", "unknown"] },
+        "value": { "type": "string", "enum": ["stdio", "http"] }
+      }
+    },
+    "declaration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "host",
+        "scope",
+        "slotId",
+        "name",
+        "evidence",
+        "transport",
+        "command",
+        "arguments",
+        "url",
+        "envKeys",
+        "declaredEnabled",
+        "pathCheck"
+      ],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "host": { "$ref": "#/definitions/host" },
+        "scope": { "$ref": "#/definitions/scope" },
+        "slotId": { "$ref": "#/definitions/slotId" },
+        "name": { "type": "string" },
+        "evidence": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["slotId", "pointer"],
+          "properties": {
+            "slotId": { "$ref": "#/definitions/slotId" },
+            "pointer": { "type": "string", "minLength": 1 }
+          }
+        },
+        "transport": { "$ref": "#/definitions/transportField" },
+        "command": { "$ref": "#/definitions/stringField" },
+        "arguments": { "$ref": "#/definitions/stringListField" },
+        "url": { "$ref": "#/definitions/urlField" },
+        "envKeys": { "$ref": "#/definitions/stringListField" },
+        "declaredEnabled": { "$ref": "#/definitions/boolField" },
+        "pathCheck": { "type": "string", "enum": ["not_requested", "path_in_repo", "no_path_in_repo"] }
+      }
+    },
+    "group": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "memberIds", "label"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "memberIds": { "type": "array", "items": { "type": "string" }, "minItems": 2 },
+        "label": { "type": "string", "const": "same published command and arguments" }
+      }
+    }
+  }
+}

@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { parse } from "smol-toml";
 import { classifyDeclaration, jsonPointer } from "./entry.js";
+import { buildGroups } from "./groups.js";
 import { parseJsonStrict } from "./json-strict.js";
 import {
   HOST_CENSUS_SCHEMA_VERSION,
@@ -102,7 +103,7 @@ export function collectHostCensus(options: CollectHostsOptions): CollectResult {
     notScanned: [...NOT_SCANNED],
     slots,
     declarations,
-    groups: [],
+    groups: buildGroups(declarations),
   };
   return { census, readPaths };
 }

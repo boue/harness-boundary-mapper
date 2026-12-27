@@ -7,6 +7,9 @@ export type { CapabilityDelta, CapabilityDiff, SemanticEffect } from "./diff.js"
 export { evaluatePolicy, loadPolicyFile } from "./policy.js";
 export type { PolicyFile, PolicyResult, PolicyRule, PolicyViolation } from "./policy.js";
 export { inventorySchemaErrors, assertValidInventory } from "./validate.js";
+export { collectHostCensus } from "./hosts/collect.js";
+export type { CollectHostsOptions, CollectResult } from "./hosts/collect.js";
+export { HOST_MATRIX_VERSION } from "./hosts/matrix.js";
 export { AnalyzerAbortError, PRODUCER_VERSION, RECOGNITION_VERSION, SCHEMA_VERSION, UNKNOWN_REASONS } from "./types.js";
 export type {
   AnalyzeOptions,

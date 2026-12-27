@@ -1,7 +1,7 @@
 {
   "schemaVersion": "2.0.0",
   "analyzer": {
-    "producerVersion": "1.0.1",
+    "producerVersion": "1.1.0",
     "recognitionVersion": "ts-core-v1"
   },
   "status": "complete",

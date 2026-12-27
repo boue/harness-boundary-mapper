@@ -1,6 +1,6 @@
 export const SCHEMA_VERSION = "2.0.0";
 export const RECOGNITION_VERSION = "ts-core-v1";
-export const PRODUCER_VERSION = "1.0.1";
+export const PRODUCER_VERSION = "1.1.0";
 
 export const UNKNOWN_REASONS = [
   "dynamic_module_specifier",

@@ -1,0 +1,6 @@
+[mcp_servers.crm]
+command = "node"
+args = ["servers/crm.js"]
+
+[mcp_servers.payments]
+url = "https://payments.example.com/mcp"

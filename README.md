@@ -4,15 +4,19 @@
 
 Copyright (c) 2026 Germain Boue
 
-**See what an agent can touch before it runs.**
+**Map the repository boundary and the declared MCP servers before an agent runs.**
 
-Harness Boundary Mapper is a read-only static analyzer for TypeScript agent repositories. It maps entry points, tool registrations, state access, network calls, process execution, and permission checks into a source-linked JSON inventory and a Graphviz diagram.
+Harness Boundary Mapper is read-only. It gives two views of one TypeScript workspace.
 
-Use it to review an agent's capabilities, audit permission evidence, and give coding agents reliable context about the harness. Dynamic behavior is recorded as `unknown`, and the target agent is never executed.
+The source view maps entry points, tool registrations, state access, network calls, process execution, and permission checks. It writes a source-linked JSON inventory and a Graphviz diagram. Dynamic behavior is recorded as `unknown`. The target agent is never executed.
+
+The host view reads MCP server declarations. It reads the current user's Claude, Cursor, and Codex config files. It also reads the project files in the workspace you name. `hbm hosts` writes that census as `host-census.json` and `hosts.dot`. It does not start those servers.
+
+Read the two views together. The inventory shows what the repository code can reach. The census shows which servers the scanned slots declare. The census does not attach those servers to the inventory tools. Declarations in the scanned slots are not the servers an editor loads. An editor can load other servers from places this command does not read.
 
 ## Quick start
 
-Requires Node.js 20 or newer. Graphviz `dot` on `PATH` is optional for rendering SVG. JSON and DOT are always written.
+Requires Node.js 20 or newer. Graphviz `dot` on `PATH` is optional. `analyze` and `compare` write an SVG when `dot` is available. `hosts` writes `hosts.svg` only with `--svg`. JSON and DOT are always written.
 
 ### 1. Try it
 
@@ -27,6 +31,14 @@ Put `--` before `--target`. npm then passes the analyzer flags through.
 Optional `--root` flags add extra entry files or directories.
 
 The analyzer writes only to `--out`, which must be outside the target repository. It parses source and project metadata without installing, compiling, or running the target.
+
+To read editor MCP declarations with no token, use the same package. Put `--` before `hosts`.
+
+```bash
+npx --yes github:boue/harness-boundary-mapper -- hosts --project /path/to/agent-repo --out /tmp/hbm-hosts
+```
+
+This run reads the current user's Claude, Cursor, and Codex files. Add `--project-only` to skip those files. It writes `host-census.json` and `hosts.dot` in mode `0600`. It does not start those servers. Pass `--svg` to also write `hosts.svg`. Without `--svg`, Graphviz does not start.
 
 ### 2. Install into a project
 
@@ -46,9 +58,10 @@ Then run:
 
 ```bash
 npm exec -- harness-boundary-mapper --target /path/to/agent-repo --out /tmp/hbm-out
+npm exec -- harness-boundary-mapper hosts --project /path/to/agent-repo --out /tmp/hbm-hosts
 ```
 
-A project install also provides the `hbm` command. The `npx` command from step 1 accepts the same subcommands after `--`.
+A project install also provides the `hbm` command. The `npx` command from step 1 accepts the same subcommands after `--`. `hosts` uses that same install. The default run reads the current user's Claude, Cursor, and Codex files. `--project-only` skips those files.
 
 A registry install from GitHub Packages still needs a classic personal access token with `read:packages`. In the project that will use the package, add this `.npmrc`:
 
@@ -66,6 +79,9 @@ npm install --save-dev @boue/harness-boundary-mapper
 - `inventory.json` — schema-validated findings, evidence, coverage, and graph identities
 - `graph.dot` — Graphviz source of truth
 - `graph.svg` — rendered diagram when `dot` is available
+- `host-census.json` — MCP declarations from the scanned slots, mode `0600`
+- `hosts.dot` — Graphviz source for those declarations, mode `0600`
+- `hosts.svg` — diagram written only when `hosts` runs with `--svg`
 
 A complete run exits with `0`. An incomplete map exits with `2` so unresolved behavior can be reviewed instead of passing silently. See [Exit codes](#exit-codes).
 
@@ -205,7 +221,7 @@ Agentic projects connect model-driven decisions to tools that can read files, ch
 
 ## Examples
 
-Both examples analyze included fixtures without executing them. Diagrams are embedded as PNG for consistent GitHub rendering, with SVG downloads for the vector originals.
+The first two examples analyze included fixtures without executing them. Diagrams are embedded as PNG for consistent GitHub rendering, with SVG downloads for the vector originals. The third example reads the MCP config files in `fixtures/customer-ops-agent`. It does not start those servers.
 
 ### 1. Basic Graphviz diagram
 
@@ -256,6 +272,38 @@ The expected result is `incomplete` with exit code `2` because the webhook desti
 2. **Constrain webhook egress.** Replace the arbitrary `webhookUrl` with a fixed endpoint or validate it against an explicit HTTPS host allowlist before sending the refund payload. Include protection against redirects and internal-network destinations when the URL can be influenced by a user or model.
 3. **Strengthen financial controls and auditability.** Add or verify order-ownership checks, refund limits, and idempotency keys. Record the actor, order, amount, and authorization decision in an access-controlled audit trail.
 4. **Re-run and compare the artifacts.** A local authorization fix should add `permission-gating` edges for the refund effects. A fixed webhook should remove the `dynamic_url` unknown and allow a complete run. Review the JSON or DOT diff in the pull request so new capabilities and endpoints remain visible over time.
+
+### 3. Declared MCP servers beside the customer-operations agent
+
+Example 2 maps the TypeScript in `fixtures/customer-ops-agent`. This example reads the MCP config files in that same fixture. The command does not start those servers.
+
+The project files declare these servers:
+
+- `.mcp.json` declares `crm` as `node` with argument `servers/crm.js`, and `payments` as `https://payments.example.com/mcp`.
+- `.cursor/mcp.json` declares that same `crm` command, and `notes` as `node` with argument `servers/notes.js`.
+- `.codex/config.toml` declares that same `crm` command, and the same `payments` URL.
+
+```bash
+npm run analyze -- hosts --project fixtures/customer-ops-agent --out /tmp/hbm-customer-ops-hosts --project-only
+```
+
+The run is `complete` and exits `0`. The summary is `declarations found`. It writes `host-census.json` and `hosts.dot` in mode `0600`. `--project-only` skips the current user's files, so this diagram has only the three project slots. Add `--svg` when you want `hosts.svg` from the command. The picture below is rendered from `hosts.dot`:
+
+![Graphviz diagram of the customer-ops MCP declarations. The three crm boxes point at one group labeled same published command and arguments. The payments and notes boxes have no group edge.](docs/images/customer-ops-hosts.png)
+
+[Download the vector SVG](docs/images/customer-ops-hosts.svg)
+
+The diagram shows:
+
+- One box for each declaration. The label is the host, the scope, and the server name.
+- `claude project crm`, `cursor project crm`, and `codex project crm` point at one group. Each entry publishes the command `node` and the argument `servers/crm.js`. The group label is `same published command and arguments`.
+- `claude project payments` and `codex project payments` publish the same HTTPS URL. They have no group edge. An HTTP entry does not publish a command, so the census does not group it.
+- `cursor project notes` publishes `node` with the argument `servers/notes.js`. No other entry publishes that argument list.
+- The census records the command text. It does not check that `servers/crm.js` or `servers/notes.js` exists, and it does not start `node`.
+
+The source graph in example 2 shows what this repository can reach. `lookup_order` calls `https://crm.example.com/v1/orders/lookup`. `issue_refund` calls `https://payments.example.com/v1/refunds` and a dynamic webhook. This census shows the servers the project files declare beside that code: one shared `crm` command, `https://payments.example.com/mcp` on Claude and Codex, and a `notes` command on Cursor. The census does not attach those declarations to the inventory tools. The two views together are the code boundary and the declaration ledger for the same workspace.
+
+A run without `--project-only` also reads the current user's Claude, Cursor, and Codex files. That diagram can contain more boxes than this fixture. See [Host census](#host-census).
 
 ## Reference
 

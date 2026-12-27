@@ -4,6 +4,14 @@ Direct install of `skills/harness-boundary-mapper` for Claude Code, Codex, Grok 
 
 Branch: `feat/skill-install`, from local `main` at `43c6b51`. No push.
 
+Status: complete on this branch.
+
+- Task 1 is commit `04a79e5`.
+- Task 2 is commit `eea98bc`. `npm test` passed.
+- Task 3 is commit `a6f0e4c`. `claude plugin validate --strict .` passed with source `./skills/harness-boundary-mapper`. `npx skills add . --list` found one skill, `harness-boundary-mapper`.
+- Task 4 is commit `dd87148`. `npm test` passed, 52 tests. `npm run test:package` passed on that tree. After that commit, `npx skills add . --list` still found one skill.
+- Task 5 is the commit that records this status.
+
 ## Goal
 
 A person can install the skill with the skills CLI, with Codex `$skill-installer`, with Claude Code's marketplace, from an already installed npm package, or by copying the folder. The README states the command and the directory for each way. `npm test` locks the folder contract, the marketplace entry, and those README commands.
@@ -23,11 +31,13 @@ A person can install the skill with the skills CLI, with Codex `$skill-installer
 
 ### 1. Record this plan
 
-Commit `plan.md`.
+Done. Commit `plan.md`.
 
 Proof: the file is the only change.
 
 ### 2. Lock the install contract
+
+Done.
 
 `tests/skill.test.ts` checks all of these:
 
@@ -39,6 +49,8 @@ Proof: the file is the only change.
 Proof: `npm test`.
 
 ### 3. Add the Claude Code marketplace
+
+Done. The source stayed `./skills/harness-boundary-mapper`.
 
 Add `.claude-plugin/marketplace.json`.
 
@@ -52,6 +64,8 @@ Add `.claude-plugin/marketplace.json`.
 Proof: `npm test`, `npx skills add . --list` still reports one skill, and `claude plugin validate .` passes. If validate rejects a plugin root that is only `SKILL.md`, switch `source` to `./` and set `skills` to `["./skills/harness-boundary-mapper"]`, then repeat the three checks.
 
 ### 4. Document each harness in the README
+
+Done.
 
 Replace the single copy sentence under `## Agent skill` with the install ways below. Keep the two sentences that describe the review and the pinned producer. Do not add the producer SHA.
 
@@ -88,7 +102,7 @@ Proof: `npm test`, then `npx skills add . --list` still reports one skill.
 
 ### 5. Mark this plan complete
 
-Check the tasks in this file after 2, 3, and 4 are on the branch.
+Done. Check the tasks in this file after 2, 3, and 4 are on the branch.
 
 Proof: `npm run test:package` once, after the README commit. The package already ships `skills/` and `README.md`. The marketplace file stays out of the npm package.
 
